@@ -44,5 +44,13 @@ namespace PhysicsSimulator.Engine.Bodies
                 ApplyForce(v);
             }
         }
+
+        /**
+         * Supprimer toutes les forces sur l'objet
+         */
+        public void ClearForces()
+        {
+            NetForce = new Vector3D(0, 0, 0);
+        }
     }
 }
