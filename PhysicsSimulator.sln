@@ -5,6 +5,8 @@ VisualStudioVersion = 17.11.35327.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Mathematics", "PhysicsSimulator.Mathematics\PhysicsSimulator.Mathematics.csproj", "{EB733E2D-A911-4DFA-B0AE-3D2AE7D3003A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Sandbox", "PhysicsSimulator.Sandbox\PhysicsSimulator.Sandbox.csproj", "{6D74F1AD-7EB2-488B-A236-9F0DF1A4D72C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{EB733E2D-A911-4DFA-B0AE-3D2AE7D3003A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EB733E2D-A911-4DFA-B0AE-3D2AE7D3003A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EB733E2D-A911-4DFA-B0AE-3D2AE7D3003A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D74F1AD-7EB2-488B-A236-9F0DF1A4D72C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D74F1AD-7EB2-488B-A236-9F0DF1A4D72C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D74F1AD-7EB2-488B-A236-9F0DF1A4D72C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D74F1AD-7EB2-488B-A236-9F0DF1A4D72C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
