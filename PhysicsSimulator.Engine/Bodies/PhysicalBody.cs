@@ -11,16 +11,38 @@ namespace PhysicsSimulator.Engine.Bodies
         public Vector3D NetForce { get; private set; } // en N
         public Vector3D Acceleration => NetForce / Mass;
 
-        public PhysicalBody (double mass, Vector3D position, Vector3D velocity, Vector3D netforce)
+        /**
+         * Créer l'objet physique
+         */
+        public PhysicalBody(double mass, Vector3D position, Vector3D velocity, Vector3D netforce)
         {
-            if (mass <= 0 || !double.IsFinite (mass))
+            if (mass <= 0 || !double.IsFinite(mass))
             {
-                throw new InvalidMassException (mass);
+                throw new InvalidMassException(mass);
             }
             Mass = mass;
             Position = position;
             Velocity = velocity;
             NetForce = netforce;
+        }
+
+        /**
+         * Appliquer une force sur l'objet
+         */
+        public void ApplyForce(Vector3D force)
+        {
+            NetForce += force;
+        }
+
+        /**
+         * Appliquer plusieurs forces sur un objet.
+         */
+        public void ApplyForces(IEnumerable<Vector3D> forces)
+        {
+            foreach(Vector3D v in forces)
+            {
+                ApplyForce(v);
+            }
         }
     }
 }
