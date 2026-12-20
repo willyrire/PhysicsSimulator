@@ -58,4 +58,5 @@ namespace PhysicsSimulator.Units.Vectors
         {
             return velocity * time;
         }
+    }
 }

@@ -8,7 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PhysicsSimulator.Engine\PhysicsSimulator.Engine.csproj" />
     <ProjectReference Include="..\PhysicsSimulator.Mathematics\PhysicsSimulator.Mathematics.csproj" />
+    <ProjectReference Include="..\PhysicsSimulator.Units\PhysicsSimulator.Units.csproj" />
   </ItemGroup>
 
 </Project>

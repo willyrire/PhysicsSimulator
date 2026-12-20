@@ -37,4 +37,5 @@ namespace PhysicsSimulator.Units.Vectors
         {
             return new Position(position.Meters + displacement.Meters);
         }
+    }
 }
