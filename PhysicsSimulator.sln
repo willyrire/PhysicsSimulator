@@ -3,13 +3,17 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.11.35327.3
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Mathematics", "PhysicsSimulator.Mathematics\PhysicsSimulator.Mathematics.csproj", "{EB733E2D-A911-4DFA-B0AE-3D2AE7D3003A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PhysicsSimulator.Mathematics", "PhysicsSimulator.Mathematics\PhysicsSimulator.Mathematics.csproj", "{EB733E2D-A911-4DFA-B0AE-3D2AE7D3003A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Sandbox", "PhysicsSimulator.Sandbox\PhysicsSimulator.Sandbox.csproj", "{6D74F1AD-7EB2-488B-A236-9F0DF1A4D72C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PhysicsSimulator.Sandbox", "PhysicsSimulator.Sandbox\PhysicsSimulator.Sandbox.csproj", "{6D74F1AD-7EB2-488B-A236-9F0DF1A4D72C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Engine", "PhysicsSimulator.Engine\PhysicsSimulator.Engine.csproj", "{7B6B7481-D3AA-4192-AE59-C52BD0F5979A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PhysicsSimulator.Engine", "PhysicsSimulator.Engine\PhysicsSimulator.Engine.csproj", "{7B6B7481-D3AA-4192-AE59-C52BD0F5979A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Units", "PhysicsSimulator.Units\PhysicsSimulator.Units.csproj", "{96E959C4-F228-444C-95C8-20D1F98E847F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PhysicsSimulator.Units", "PhysicsSimulator.Units\PhysicsSimulator.Units.csproj", "{96E959C4-F228-444C-95C8-20D1F98E847F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Rendering", "PhysicsSimulator.Rendering\PhysicsSimulator.Rendering.csproj", "{DC88B3F6-95D0-4EDB-92FD-E7F415974D82}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.App", "PhysicsSimulator.App\PhysicsSimulator.App.csproj", "{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +37,14 @@ Global
 		{96E959C4-F228-444C-95C8-20D1F98E847F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{96E959C4-F228-444C-95C8-20D1F98E847F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{96E959C4-F228-444C-95C8-20D1F98E847F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DC88B3F6-95D0-4EDB-92FD-E7F415974D82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DC88B3F6-95D0-4EDB-92FD-E7F415974D82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DC88B3F6-95D0-4EDB-92FD-E7F415974D82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DC88B3F6-95D0-4EDB-92FD-E7F415974D82}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
