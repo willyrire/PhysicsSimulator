@@ -11,8 +11,4 @@
     <ProjectReference Include="..\PhysicsSimulator.Units\PhysicsSimulator.Units.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Simulation\" />
-  </ItemGroup>
-
 </Project>

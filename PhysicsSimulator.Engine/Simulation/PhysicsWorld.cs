@@ -7,6 +7,7 @@ namespace PhysicsSimulator.Engine.Simulation
 {
     public class PhysicsWorld
     {
+        public Time ElapsedTime { get; private set; } = Time.FromSeconds(0);
         private readonly List<PhysicalBody> _bodies = new();
         private readonly List<IForce> _forces = new();
 
@@ -27,7 +28,7 @@ namespace PhysicsSimulator.Engine.Simulation
 
             if (!_bodies.Contains(body))
             {
-                _bodies.Add(body)
+                _bodies.Add(body);
             }
         }
 
@@ -44,7 +45,7 @@ namespace PhysicsSimulator.Engine.Simulation
 
             if (!_forces.Contains(force))
             {
-                _forces.Add(force)
+                _forces.Add(force);
             }
 
         }
@@ -83,6 +84,8 @@ namespace PhysicsSimulator.Engine.Simulation
             {
                 _integrator.Integrate(body, deltaTime);
             }
+
+            ElapsedTime = Time.FromSeconds(ElapsedTime.Seconds + deltaTime.Seconds);
         }
     }
 }
