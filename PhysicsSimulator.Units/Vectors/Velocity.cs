@@ -46,5 +46,16 @@ namespace PhysicsSimulator.Units.Vectors
                 a.MetersPerSecond + b.MetersPerSecond
             );
         }
-    }
+
+        public static Displacement operator *(Velocity velocity, Time time)
+        {
+            return new Displacement(
+                velocity.MetersPerSecond * time.Seconds
+            );
+        }
+
+        public static Displacement operator *(Time time, Velocity velocity)
+        {
+            return velocity * time;
+        }
 }

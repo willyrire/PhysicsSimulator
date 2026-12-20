@@ -17,5 +17,10 @@ namespace PhysicsSimulator.Units.Vectors
         }
 
         public static Position Origin => new Position(0, 0, 0);
+
+        public static Displacement operator -(Position a, Position b)
+        {
+            return new Displacement(a.Meters - b.Meters);
+        }
     }
 }

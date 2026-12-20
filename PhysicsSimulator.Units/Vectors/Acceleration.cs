@@ -1,4 +1,5 @@
 ﻿using PhysicsSimulator.Mathematics;
+using PhysicsSimulator.Units.Scalars;
 
 namespace PhysicsSimulator.Units.Vectors
 {
@@ -17,5 +18,25 @@ namespace PhysicsSimulator.Units.Vectors
         }
 
         public static Acceleration Zero => new Acceleration(0, 0, 0);
+
+        public static Force operator *(Mass mass, Acceleration acceleration)
+        {
+            return new Force(acceleration.MetersPerSecondSquared * mass.Kilograms);
+        }
+
+        public static Force operator *(Acceleration acceleration, Mass mass)
+        {
+            return mass * acceleration;
+        }
+
+        public static Velocity operator *(Acceleration acceleration, Time time)
+        {
+            return new Velocity(acceleration.MetersPerSecondSquared * time.Seconds);
+        }
+
+        public static Velocity operator *(Time time, Acceleration acceleration)
+        {
+            return acceleration * time;
+        }
     }
 }
