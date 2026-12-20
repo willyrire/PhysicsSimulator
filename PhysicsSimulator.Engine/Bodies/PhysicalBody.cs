@@ -1,56 +1,96 @@
-﻿using PhysicsSimulator.Mathematics;
+﻿using PhysicsSimulator.Units.Scalars;
+using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Engine.Exceptions;
 
 namespace PhysicsSimulator.Engine.Bodies
 {
     public class PhysicalBody
     {
-        public double Mass { get; } // en kg
-        public Vector3D Position { get; private set; } // en m
-        public Vector3D Velocity { get; private set; } // en m/s
-        public Vector3D NetForce { get; private set; } // en N
-        public Vector3D Acceleration => NetForce / Mass;
+        public Mass Mass { get; }
 
-        /**
-         * Créer l'objet physique
-         */
-        public PhysicalBody(double mass, Vector3D position, Vector3D velocity, Vector3D netforce)
+        public Position Position { get; private set; }
+
+        public Velocity Velocity { get; private set; }
+
+        public Force NetForce { get; private set; }
+
+        public Acceleration Acceleration => NetForce / Mass;
+
+        public Momentum Momentum => Mass * Velocity;
+
+        public Energy KineticEnergy => Velocity.GetKineticEnergy(Mass);
+
+        /// <summary>
+        /// Crée un objet physique.
+        /// </summary>
+        public PhysicalBody(
+            Mass mass,
+            Position position,
+            Velocity velocity
+        )
         {
-            if (mass <= 0 || !double.IsFinite(mass))
+            if (mass.Kilograms <= 0 || !double.IsFinite(mass.Kilograms))
             {
-                throw new InvalidMassException(mass);
+                throw new InvalidMassException(mass.Kilograms);
             }
+
             Mass = mass;
             Position = position;
             Velocity = velocity;
-            NetForce = netforce;
+            NetForce = Force.Zero;
         }
 
-        /**
-         * Appliquer une force sur l'objet
-         */
-        public void ApplyForce(Vector3D force)
+        /// <summary>
+        /// Applique une force sur l'objet.
+        /// </summary>
+        public void ApplyForce(Force force)
         {
             NetForce += force;
         }
 
-        /**
-         * Appliquer plusieurs forces sur un objet.
-         */
-        public void ApplyForces(IEnumerable<Vector3D> forces)
+        /// <summary>
+        /// Applique plusieurs forces sur l'objet.
+        /// </summary>
+        public void ApplyForces(IEnumerable<Force> forces)
         {
-            foreach(Vector3D v in forces)
+            ArgumentNullException.ThrowIfNull(forces);
+
+            foreach (Force force in forces)
             {
-                ApplyForce(v);
+                ApplyForce(force);
             }
         }
 
-        /**
-         * Supprimer toutes les forces sur l'objet
-         */
+        /// <summary>
+        /// Supprime toutes les forces accumulées sur l'objet.
+        /// </summary>
         public void ClearForces()
         {
-            NetForce = new Vector3D(0, 0, 0);
+            NetForce = Force.Zero;
+        }
+
+        /// <summary>
+        /// Applique une impulsion à l'objet.
+        /// </summary>
+        public void ApplyImpulse(Impulse impulse)
+        {
+            Velocity += impulse / Mass;
+        }
+
+        /// <summary>
+        /// Modifie la position de l'objet.
+        /// </summary>
+        public void SetPosition(Position position)
+        {
+            Position = position;
+        }
+
+        /// <summary>
+        /// Modifie la vitesse de l'objet.
+        /// </summary>
+        public void SetVelocity(Velocity velocity)
+        {
+            Velocity = velocity;
         }
     }
 }

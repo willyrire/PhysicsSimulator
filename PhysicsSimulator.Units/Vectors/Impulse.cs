@@ -1,4 +1,5 @@
 ﻿using PhysicsSimulator.Mathematics;
+using PhysicsSimulator.Units.Scalars;
 
 namespace PhysicsSimulator.Units.Vectors
 {
@@ -17,5 +18,23 @@ namespace PhysicsSimulator.Units.Vectors
         }
 
         public static Impulse Zero => new Impulse(0, 0, 0);
+
+        /// <summary>
+        /// Calcule la variation de vitesse produite par une impulsion.
+        /// </summary>
+        public static Velocity operator /(Impulse impulse, Mass mass)
+        {
+            if (mass.Kilograms <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(mass),
+                    "Mass must be strictly positive."
+                );
+            }
+
+            return new Velocity(
+                impulse.NewtonSeconds / mass.Kilograms
+            );
+        }
     }
 }

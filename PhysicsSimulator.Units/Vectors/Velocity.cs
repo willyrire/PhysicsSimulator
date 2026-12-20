@@ -1,4 +1,5 @@
 ﻿using PhysicsSimulator.Mathematics;
+using PhysicsSimulator.Units.Scalars;
 
 namespace PhysicsSimulator.Units.Vectors
 {
@@ -17,5 +18,33 @@ namespace PhysicsSimulator.Units.Vectors
         }
 
         public static Velocity Zero => new Velocity(0, 0, 0);
+
+        public static Momentum operator *(Mass mass, Velocity velocity)
+        {
+            return new Momentum(
+                mass.Kilograms * velocity.MetersPerSecond
+            );
+        }
+
+        /// <summary>
+        /// Calcule l'énergie cinétique associée à une masse
+        /// se déplaçant à cette vitesse.
+        /// </summary>
+        public Energy GetKineticEnergy(Mass mass)
+        {
+            return Energy.FromJoules(
+                0.5 * mass.Kilograms * MetersPerSecond.MagnitudeSquared()
+            );
+        }
+
+        /// <summary>
+        /// Additionne deux vecteurs de vitesse.
+        /// </summary>
+        public static Velocity operator +(Velocity a, Velocity b)
+        {
+            return new Velocity(
+                a.MetersPerSecond + b.MetersPerSecond
+            );
+        }
     }
 }
