@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Rendering"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.App", "PhysicsSimulator.App\PhysicsSimulator.App.csproj", "{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Launcher", "PhysicsSimulator.Launcher\PhysicsSimulator.Launcher.csproj", "{9128AD06-7CF2-495F-A5A7-829B835FDFFE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D4A43060-B08F-4D2D-ADC4-981DB984FC0B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9128AD06-7CF2-495F-A5A7-829B835FDFFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9128AD06-7CF2-495F-A5A7-829B835FDFFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9128AD06-7CF2-495F-A5A7-829B835FDFFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9128AD06-7CF2-495F-A5A7-829B835FDFFE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
