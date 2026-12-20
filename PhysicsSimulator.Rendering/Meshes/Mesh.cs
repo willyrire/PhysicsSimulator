@@ -4,6 +4,7 @@ namespace PhysicsSimulator.Rendering.Meshes
 {
     public sealed class Mesh : IDisposable
     {
+        private readonly PrimitiveType _primitiveType;
         private readonly int _vao;
         private readonly int _vbo;
 
@@ -11,8 +12,12 @@ namespace PhysicsSimulator.Rendering.Meshes
 
         private bool _disposed;
 
-        public Mesh(float[] vertices)
+        public Mesh(
+            float[] vertices,
+            PrimitiveType primitiveType = PrimitiveType.Triangles
+        )
         {
+            _primitiveType = primitiveType;
             ArgumentNullException.ThrowIfNull(vertices);
 
             if (vertices.Length == 0 || vertices.Length % 3 != 0)
@@ -61,7 +66,7 @@ namespace PhysicsSimulator.Rendering.Meshes
             GL.BindVertexArray(_vao);
 
             GL.DrawArrays(
-                PrimitiveType.Triangles,
+                _primitiveType,
                 0,
                 _vertexCount
             );

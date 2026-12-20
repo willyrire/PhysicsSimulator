@@ -124,5 +124,22 @@ namespace PhysicsSimulator.Rendering.Shaders
 
             GL.UniformMatrix4(location, false, ref matrix);
         }
+
+        public void SetVector3(string name, Vector3 value)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
+            int location = GL.GetUniformLocation(Handle, name);
+
+            if (location == -1)
+            {
+                throw new ArgumentException(
+                    $"Uniform '{name}' was not found.",
+                    nameof(name)
+                );
+            }
+
+            GL.Uniform3(location, value.X, value.Y, value.Z);
+        }
     }
 }

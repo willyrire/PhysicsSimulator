@@ -16,8 +16,14 @@ namespace PhysicsSimulator.Rendering.Windows
         private Mesh _mesh = null!;
         private float _rotation = 0f;
 
+        private Mesh _grid = null!;
+
+        private Mesh _axisX = null!;
+        private Mesh _axisY = null!;
+        private Mesh _axisZ = null!;
+
         private readonly Camera _camera = new Camera(
-            new Vector3(0, 0, 3)
+            new Vector3(0, 3, 8)
         );
 
         private const string VertexSource = """
@@ -41,9 +47,11 @@ namespace PhysicsSimulator.Rendering.Windows
 
         out vec4 FragColor;
 
+        uniform vec3 color;
+
         void main()
         {
-            FragColor = vec4(0.2, 0.5, 1.0, 1.0);
+            FragColor = vec4(color, 1.0);
         }
         """;
 
@@ -64,6 +72,26 @@ namespace PhysicsSimulator.Rendering.Windows
             _shader = new Shader(VertexSource, FragmentSource);
             _mesh = new Mesh(CubeGeometry.Generate(1f));
 
+            _grid = new Mesh(
+                GridGeometry.Generate(50, 1f),
+                PrimitiveType.Lines
+            );
+
+            _axisX = new Mesh(
+                AxisGeometry.GenerateX(50f),
+                PrimitiveType.Lines
+            );
+
+            _axisY = new Mesh(
+                AxisGeometry.GenerateY(50f),
+                PrimitiveType.Lines
+            );
+
+            _axisZ = new Mesh(
+                AxisGeometry.GenerateZ(50f),
+                PrimitiveType.Lines
+            );
+
             GL.PolygonMode(
                 MaterialFace.FrontAndBack,
                 PolygonMode.Line
@@ -76,22 +104,18 @@ namespace PhysicsSimulator.Rendering.Windows
         {
             base.OnRenderFrame(args);
 
+            if (ClientSize.X == 0 || ClientSize.Y == 0)
+                return;
+
             GL.Clear(
                 ClearBufferMask.ColorBufferBit |
                 ClearBufferMask.DepthBufferBit
             );
 
-            if (ClientSize.Y == 0 || ClientSize.X == 0)
-                return;
-
             float aspectRatio =
                 (float)ClientSize.X / ClientSize.Y;
 
             _shader.Use();
-
-            Matrix4 model = Matrix4.CreateRotationY(_rotation);
-
-            _shader.SetMatrix4("model", model);
 
             _shader.SetMatrix4(
                 "view",
@@ -103,7 +127,44 @@ namespace PhysicsSimulator.Rendering.Windows
                 _camera.GetProjectionMatrix(aspectRatio)
             );
 
-            _mesh.Draw();
+            // Grid
+            DrawMesh(
+                _grid,
+                Matrix4.Identity,
+                new Vector3(0.25f, 0.25f, 0.30f)
+            );
+
+            // X axis - Red
+            DrawMesh(
+                _axisX,
+                Matrix4.Identity,
+                new Vector3(1f, 0f, 0f)
+            );
+
+            // Y axis - Green
+            DrawMesh(
+                _axisY,
+                Matrix4.Identity,
+                new Vector3(0f, 1f, 0f)
+            );
+
+            // Z axis - Blue
+            DrawMesh(
+                _axisZ,
+                Matrix4.Identity,
+                new Vector3(0f, 0.4f, 1f)
+            );
+
+            // Cube
+            Matrix4 model =
+                Matrix4.CreateRotationY(_rotation) *
+                Matrix4.CreateTranslation(0f, 0.5f, 0f);
+
+            DrawMesh(
+                _mesh,
+                model,
+                new Vector3(0.2f, 0.5f, 1f)
+            );
 
             SwapBuffers();
         }
@@ -210,9 +271,28 @@ namespace PhysicsSimulator.Rendering.Windows
         protected override void OnUnload()
         {
             _mesh?.Dispose();
+
+            _grid?.Dispose();
+
+            _axisX?.Dispose();
+            _axisY?.Dispose();
+            _axisZ?.Dispose();
+
             _shader?.Dispose();
 
             base.OnUnload();
+        }
+
+        private void DrawMesh(
+            Mesh mesh,
+            Matrix4 model,
+            Vector3 color
+        )
+        {
+            _shader.SetMatrix4("model", model);
+            _shader.SetVector3("color", color);
+
+            mesh.Draw();
         }
     }
 }
