@@ -1,65 +1,30 @@
-﻿using OpenTK.Mathematics;
-using OpenTK.Graphics.OpenGL4;
+﻿using OpenTK.Graphics.OpenGL4;
+using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
-using PhysicsSimulator.Rendering.Meshes;
-using PhysicsSimulator.Rendering.Cameras;
-using PhysicsSimulator.Rendering.Shaders;
-using PhysicsSimulator.Rendering.Geometry;
-using PhysicsSimulator.Rendering.Lighting;
 using OpenTK.Windowing.GraphicsLibraryFramework;
+
+using PhysicsSimulator.Rendering.Cameras;
+using PhysicsSimulator.Rendering.Geometry;
+using PhysicsSimulator.Rendering.Meshes;
+using PhysicsSimulator.Rendering.Renderers;
+using PhysicsSimulator.Rendering.Scene;
+
+using RenderScene = PhysicsSimulator.Rendering.Scene.Scene;
 
 namespace PhysicsSimulator.Rendering.Windows
 {
     public class SimulationWindow : GameWindow
     {
-        private Shader _shader = null!;
-        private Mesh _mesh = null!;
-        private float _rotation = 0f;
-        private Shader _lightingShader = null!;
+        private Renderer _renderer = null!;
 
-        private readonly DirectionalLight _light = new(
-            new Vector3(-1f, -1f, -0.5f)
-        );
+        private readonly RenderScene _scene = new();
 
-        private Mesh _grid = null!;
+        private readonly MeshLibrary _meshLibrary = new();
 
-        private Mesh _axisX = null!;
-        private Mesh _axisY = null!;
-        private Mesh _axisZ = null!;
-
-        private readonly Camera _camera = new Camera(
+        private readonly Camera _camera = new(
             new Vector3(0, 3, 8)
         );
-
-        private const string VertexSource = """
-        #version 330 core
-
-        layout (location = 0) in vec3 aPosition;
-
-        uniform mat4 model;
-        uniform mat4 view;
-        uniform mat4 projection;
-
-        void main()
-        {
-            gl_Position = projection * view * model
-                        * vec4(aPosition, 1.0);
-        }
-        """;
-
-        private const string FragmentSource = """
-        #version 330 core
-
-        out vec4 FragColor;
-
-        uniform vec3 color;
-
-        void main()
-        {
-            FragColor = vec4(color, 1.0);
-        }
-        """;
 
         public SimulationWindow(
             GameWindowSettings gameSettings,
@@ -68,144 +33,141 @@ namespace PhysicsSimulator.Rendering.Windows
         {
         }
 
+        // ==========================================
+        // Initialization
+        // ==========================================
+
         protected override void OnLoad()
         {
             base.OnLoad();
 
-            GL.ClearColor(0.05f, 0.07f, 0.10f, 1.0f);
-            GL.Enable(EnableCap.DepthTest);
+            VSync = VSyncMode.On;
 
-            _shader = new Shader(VertexSource, FragmentSource);
-            _mesh = new Mesh(
-                CubeGeometry.GenerateWithNormals(1f)
-            );
-            _lightingShader = new Shader(
-                LightingShaderSource.Vertex,
-                LightingShaderSource.Fragment
+            _renderer = new Renderer();
+
+            _renderer.Resize(
+                FramebufferSize.X,
+                FramebufferSize.Y
             );
 
-            _grid = new Mesh(
-                GridGeometry.Generate(50, 1f),
-                PrimitiveType.Lines
-            );
-
-            _axisX = new Mesh(
-                AxisGeometry.GenerateX(50f),
-                PrimitiveType.Lines
-            );
-
-            _axisY = new Mesh(
-                AxisGeometry.GenerateY(50f),
-                PrimitiveType.Lines
-            );
-
-            _axisZ = new Mesh(
-                AxisGeometry.GenerateZ(50f),
-                PrimitiveType.Lines
-            );
+            InitializeScene();
 
             CursorState = CursorState.Grabbed;
         }
 
-        protected override void OnRenderFrame(FrameEventArgs args)
+        private void InitializeScene()
+        {
+            Mesh cubeMesh = _meshLibrary.GetOrCreate(
+                "cube",
+                () => new Mesh(
+                    CubeGeometry.GenerateWithNormals(1f)
+                )
+            );
+
+            Mesh sphereMesh = _meshLibrary.GetOrCreate(
+                "sphere",
+                () => new Mesh(
+                    SphereGeometry.Generate(1f, 32, 64)
+                )
+            );
+
+            _scene.AddObject(
+                new RenderObject("Cube", cubeMesh)
+                {
+                    Position = new Vector3(0f, 0.5f, 0f),
+                    Color = new Vector3(0.2f, 0.5f, 1f)
+                }
+            );
+
+            _scene.AddObject(
+                new RenderObject("Sphere", sphereMesh)
+                {
+                    Position = new Vector3(3f, 1f, 0f),
+                    Color = new Vector3(0.9f, 0.4f, 0.15f)
+                }
+            );
+
+            _scene.AddObject(
+                new RenderObject("Large Sphere", sphereMesh)
+                {
+                    Position = new Vector3(-4f, 2f, 0f),
+                    Scale = new Vector3(2f),
+                    Color = new Vector3(0.2f, 0.8f, 0.3f)
+                }
+            );
+        }
+
+        // ==========================================
+        // Rendering
+        // ==========================================
+
+        protected override void OnRenderFrame(
+            FrameEventArgs args
+        )
         {
             base.OnRenderFrame(args);
 
-            if (ClientSize.X == 0 || ClientSize.Y == 0)
+            if (FramebufferSize.X <= 0 ||
+                FramebufferSize.Y <= 0)
                 return;
 
-            GL.Clear(
-                ClearBufferMask.ColorBufferBit |
-                ClearBufferMask.DepthBufferBit
-            );
-
-            float aspectRatio =
-                (float)ClientSize.X / ClientSize.Y;
-
-            _shader.Use();
-
-            _shader.SetMatrix4(
-                "view",
-                _camera.GetViewMatrix()
-            );
-
-            _shader.SetMatrix4(
-                "projection",
-                _camera.GetProjectionMatrix(aspectRatio)
-            );
-
-            // Grid
-            DrawMesh(
-                _grid,
-                Matrix4.Identity,
-                new Vector3(0.25f, 0.25f, 0.30f)
-            );
-
-            // X axis - Red
-            DrawMesh(
-                _axisX,
-                Matrix4.Identity,
-                new Vector3(1f, 0f, 0f)
-            );
-
-            // Y axis - Green
-            DrawMesh(
-                _axisY,
-                Matrix4.Identity,
-                new Vector3(0f, 1f, 0f)
-            );
-
-            // Z axis - Blue
-            DrawMesh(
-                _axisZ,
-                Matrix4.Identity,
-                new Vector3(0f, 0.4f, 1f)
-            );
-
-            // Cube
-            Matrix4 model =
-            Matrix4.CreateRotationY(_rotation) *
-            Matrix4.CreateTranslation(0f, 0.5f, 0f);
-
-            DrawLitMesh(
-                _mesh,
-                model,
-                new Vector3(0.2f, 0.5f, 1f)
+            _renderer.Render(
+                _scene,
+                _camera,
+                FramebufferSize.X,
+                FramebufferSize.Y
             );
 
             SwapBuffers();
         }
 
-        protected override void OnUpdateFrame(FrameEventArgs args)
+        // ==========================================
+        // Update
+        // ==========================================
+
+        protected override void OnUpdateFrame(
+            FrameEventArgs args
+        )
         {
             base.OnUpdateFrame(args);
 
             if (!IsFocused)
                 return;
 
-            // Rotation automatique du cube
-            _rotation += (float)args.Time;
-            _rotation %= 2f * MathF.PI;
+            if (!HandleCursor())
+                return;
 
-            // Libérer la souris
+            UpdateCamera((float)args.Time);
+
+            HandleSceneInput();
+            HandleRenderingInput();
+        }
+
+        private bool HandleCursor()
+        {
             if (KeyboardState.IsKeyPressed(Keys.Escape))
             {
                 CursorState = CursorState.Normal;
-                return;
+                return false;
             }
 
-            // Capturer la souris
             if (CursorState != CursorState.Grabbed)
             {
-                if (MouseState.IsButtonPressed(MouseButton.Left))
+                if (MouseState.IsButtonPressed(
+                    MouseButton.Left
+                ))
                 {
                     CursorState = CursorState.Grabbed;
                 }
 
-                return;
+                return false;
             }
 
-            // Orientation de la caméra
+            return true;
+        }
+
+        private void UpdateCamera(float deltaTime)
+        {
             _camera.Rotate(
                 MouseState.Delta.X,
                 MouseState.Delta.Y
@@ -214,9 +176,7 @@ namespace PhysicsSimulator.Rendering.Windows
             float speed = _camera.MovementSpeed;
 
             if (KeyboardState.IsKeyDown(Keys.LeftShift))
-            {
                 speed *= 3f;
-            }
 
             Vector3 movement = Vector3.Zero;
 
@@ -232,21 +192,8 @@ namespace PhysicsSimulator.Rendering.Windows
             if (KeyboardState.IsKeyDown(Keys.D))
                 movement += _camera.Right;
 
-            if (KeyboardState.IsKeyDown(Keys.Space))
-                movement += Vector3.UnitY;
-
-            if (KeyboardState.IsKeyDown(Keys.LeftControl))
-                movement -= Vector3.UnitY;
-
-            if (movement.LengthSquared > 0)
-            {
-                movement = Vector3.Normalize(movement);
-
-                _camera.Position +=
-                    movement * speed * (float)args.Time;
-            }
-
-            if (KeyboardState.IsKeyDown(Keys.E) || KeyboardState.IsKeyDown(Keys.Space))
+            if (KeyboardState.IsKeyDown(Keys.E) ||
+                KeyboardState.IsKeyDown(Keys.Space))
             {
                 movement += Vector3.UnitY;
             }
@@ -257,104 +204,106 @@ namespace PhysicsSimulator.Rendering.Windows
                 movement -= Vector3.UnitY;
             }
 
-            // Cette partie doit être après toutes les conditions.
             if (movement.LengthSquared > 0)
             {
                 movement = Vector3.Normalize(movement);
 
                 _camera.Position +=
-                    movement * speed * (float)args.Time;
+                    movement * speed * deltaTime;
             }
         }
 
-        protected override void OnResize(ResizeEventArgs e)
-        {
-            base.OnResize(e);
+        // ==========================================
+        // Scene controls
+        // ==========================================
 
-            GL.Viewport(0, 0, e.Width, e.Height);
+        private void HandleSceneInput()
+        {
+            if (KeyboardState.IsKeyPressed(Keys.F))
+                SpawnObject("sphere", "Sphere");
+
+            if (KeyboardState.IsKeyPressed(Keys.G))
+                SpawnObject("cube", "Cube");
+
+            if (KeyboardState.IsKeyPressed(Keys.Delete))
+            {
+                _scene.Clear();
+
+                Console.WriteLine("Scene cleared.");
+            }
+        }
+
+        private void SpawnObject(
+            string meshKey,
+            string name
+        )
+        {
+            Mesh mesh = _meshLibrary.Get(meshKey);
+
+            RenderObject obj = new(
+                $"{name} {_scene.Count + 1}",
+                mesh
+            )
+            {
+                Position =
+                    _camera.Position +
+                    _camera.Front * 5f,
+
+                Color = new Vector3(
+                    Random.Shared.NextSingle(),
+                    Random.Shared.NextSingle(),
+                    Random.Shared.NextSingle()
+                )
+            };
+
+            _scene.AddObject(obj);
+
+            Console.WriteLine(
+                $"Objects: {_scene.Count} | " +
+                $"Meshes: {_meshLibrary.Count}"
+            );
+        }
+
+        // ==========================================
+        // Rendering controls
+        // ==========================================
+
+        private void HandleRenderingInput()
+        {
+            RenderSettings settings = _renderer.Settings;
+
+            if (KeyboardState.IsKeyPressed(Keys.F1))
+                settings.ShowGrid = !settings.ShowGrid;
+
+            if (KeyboardState.IsKeyPressed(Keys.F2))
+                settings.ShowAxes = !settings.ShowAxes;
+
+            if (KeyboardState.IsKeyPressed(Keys.F3))
+                settings.Wireframe = !settings.Wireframe;
+        }
+
+        // ==========================================
+        // Window lifecycle
+        // ==========================================
+
+        protected override void OnFramebufferResize(
+            FramebufferResizeEventArgs e
+        )
+        {
+            base.OnFramebufferResize(e);
+
+            _renderer?.Resize(e.Width, e.Height);
         }
 
         protected override void OnUnload()
         {
-            _mesh?.Dispose();
+            _scene.Clear();
 
-            _grid?.Dispose();
+            _renderer?.Dispose();
 
-            _axisX?.Dispose();
-            _axisY?.Dispose();
-            _axisZ?.Dispose();
-
-            _shader?.Dispose();
-
-            _lightingShader?.Dispose();
+            _meshLibrary.Dispose();
 
             base.OnUnload();
-        }
-
-        private void DrawMesh(
-            Mesh mesh,
-            Matrix4 model,
-            Vector3 color
-        )
-        {
-            _shader.SetMatrix4("model", model);
-            _shader.SetVector3("color", color);
-
-            mesh.Draw();
-        }
-
-        private void DrawLitMesh(
-            Mesh mesh,
-            Matrix4 model,
-            Vector3 color
-        )
-        {
-            _lightingShader.Use();
-
-            float aspectRatio =
-                (float)ClientSize.X / ClientSize.Y;
-
-            _lightingShader.SetMatrix4(
-                "model",
-                model
-            );
-
-            _lightingShader.SetMatrix4(
-                "view",
-                _camera.GetViewMatrix()
-            );
-
-            _lightingShader.SetMatrix4(
-                "projection",
-                _camera.GetProjectionMatrix(aspectRatio)
-            );
-
-            _lightingShader.SetVector3(
-                "objectColor",
-                color
-            );
-
-            _lightingShader.SetVector3(
-                "lightDirection",
-                _light.Direction
-            );
-
-            _lightingShader.SetVector3(
-                "lightColor",
-                _light.Color
-            );
-
-            _lightingShader.SetFloat(
-                "ambientIntensity",
-                _light.AmbientIntensity
-            );
-
-            _lightingShader.SetFloat(
-                "diffuseIntensity",
-                _light.DiffuseIntensity
-            );
-
-            mesh.Draw();
         }
     }
 }
