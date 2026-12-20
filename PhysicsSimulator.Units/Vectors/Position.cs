@@ -22,5 +22,19 @@ namespace PhysicsSimulator.Units.Vectors
         {
             return new Displacement(a.Meters - b.Meters);
         }
-    }
+
+        public static Position operator +(Position position, Displacement displacement)
+        {
+            return new Position(position.Meters + displacement.Meters);
+        }
+
+        public static Position operator -(Position position, Displacement displacement)
+        {
+            return new Position(position.Meters - displacement.Meters);
+        }
+
+        public static Position operator +(Displacement displacement, Position position)
+        {
+            return new Position(position.Meters + displacement.Meters);
+        }
 }
