@@ -1,40 +1,39 @@
 ﻿using OpenTK.Graphics.OpenGL4;
+using PhysicsSimulator.Rendering.Geometry;
 
 namespace PhysicsSimulator.Rendering.Meshes
 {
     public sealed class Mesh : IDisposable
     {
-        private readonly PrimitiveType _primitiveType;
         private readonly int _vao;
         private readonly int _vbo;
-
         private readonly int _vertexCount;
+
+        private readonly PrimitiveType _primitiveType;
 
         private bool _disposed;
 
+        // Mesh sans normales
         public Mesh(
             float[] vertices,
             PrimitiveType primitiveType = PrimitiveType.Triangles
         )
         {
-            _primitiveType = primitiveType;
             ArgumentNullException.ThrowIfNull(vertices);
 
             if (vertices.Length == 0 || vertices.Length % 3 != 0)
-            {
                 throw new ArgumentException(
-                    "Vertices must contain XYZ coordinates.",
+                    "Invalid vertex array.",
                     nameof(vertices)
                 );
-            }
 
             _vertexCount = vertices.Length / 3;
+            _primitiveType = primitiveType;
 
             _vao = GL.GenVertexArray();
             _vbo = GL.GenBuffer();
 
             GL.BindVertexArray(_vao);
-
             GL.BindBuffer(BufferTarget.ArrayBuffer, _vbo);
 
             GL.BufferData(
@@ -54,6 +53,64 @@ namespace PhysicsSimulator.Rendering.Meshes
             );
 
             GL.EnableVertexAttribArray(0);
+
+            GL.BindVertexArray(0);
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+        }
+
+        // Mesh avec normales
+        public Mesh(
+            Vertex[] vertices,
+            PrimitiveType primitiveType = PrimitiveType.Triangles
+        )
+        {
+            ArgumentNullException.ThrowIfNull(vertices);
+
+            if (vertices.Length == 0)
+                throw new ArgumentException(
+                    "Invalid vertex array.",
+                    nameof(vertices)
+                );
+
+            _vertexCount = vertices.Length;
+            _primitiveType = primitiveType;
+
+            _vao = GL.GenVertexArray();
+            _vbo = GL.GenBuffer();
+
+            GL.BindVertexArray(_vao);
+            GL.BindBuffer(BufferTarget.ArrayBuffer, _vbo);
+
+            GL.BufferData(
+                BufferTarget.ArrayBuffer,
+                vertices.Length * Vertex.SizeInBytes,
+                vertices,
+                BufferUsageHint.StaticDraw
+            );
+
+            // Position
+            GL.VertexAttribPointer(
+                0,
+                3,
+                VertexAttribPointerType.Float,
+                false,
+                Vertex.SizeInBytes,
+                0
+            );
+
+            GL.EnableVertexAttribArray(0);
+
+            // Normal
+            GL.VertexAttribPointer(
+                1,
+                3,
+                VertexAttribPointerType.Float,
+                false,
+                Vertex.SizeInBytes,
+                3 * sizeof(float)
+            );
+
+            GL.EnableVertexAttribArray(1);
 
             GL.BindVertexArray(0);
             GL.BindBuffer(BufferTarget.ArrayBuffer, 0);

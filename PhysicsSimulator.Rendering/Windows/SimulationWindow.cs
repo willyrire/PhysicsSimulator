@@ -6,6 +6,7 @@ using PhysicsSimulator.Rendering.Meshes;
 using PhysicsSimulator.Rendering.Cameras;
 using PhysicsSimulator.Rendering.Shaders;
 using PhysicsSimulator.Rendering.Geometry;
+using PhysicsSimulator.Rendering.Lighting;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace PhysicsSimulator.Rendering.Windows
@@ -15,6 +16,11 @@ namespace PhysicsSimulator.Rendering.Windows
         private Shader _shader = null!;
         private Mesh _mesh = null!;
         private float _rotation = 0f;
+        private Shader _lightingShader = null!;
+
+        private readonly DirectionalLight _light = new(
+            new Vector3(-1f, -1f, -0.5f)
+        );
 
         private Mesh _grid = null!;
 
@@ -70,7 +76,13 @@ namespace PhysicsSimulator.Rendering.Windows
             GL.Enable(EnableCap.DepthTest);
 
             _shader = new Shader(VertexSource, FragmentSource);
-            _mesh = new Mesh(CubeGeometry.Generate(1f));
+            _mesh = new Mesh(
+                CubeGeometry.GenerateWithNormals(1f)
+            );
+            _lightingShader = new Shader(
+                LightingShaderSource.Vertex,
+                LightingShaderSource.Fragment
+            );
 
             _grid = new Mesh(
                 GridGeometry.Generate(50, 1f),
@@ -90,11 +102,6 @@ namespace PhysicsSimulator.Rendering.Windows
             _axisZ = new Mesh(
                 AxisGeometry.GenerateZ(50f),
                 PrimitiveType.Lines
-            );
-
-            GL.PolygonMode(
-                MaterialFace.FrontAndBack,
-                PolygonMode.Line
             );
 
             CursorState = CursorState.Grabbed;
@@ -157,10 +164,10 @@ namespace PhysicsSimulator.Rendering.Windows
 
             // Cube
             Matrix4 model =
-                Matrix4.CreateRotationY(_rotation) *
-                Matrix4.CreateTranslation(0f, 0.5f, 0f);
+            Matrix4.CreateRotationY(_rotation) *
+            Matrix4.CreateTranslation(0f, 0.5f, 0f);
 
-            DrawMesh(
+            DrawLitMesh(
                 _mesh,
                 model,
                 new Vector3(0.2f, 0.5f, 1f)
@@ -239,8 +246,7 @@ namespace PhysicsSimulator.Rendering.Windows
                     movement * speed * (float)args.Time;
             }
 
-            if (KeyboardState.IsKeyDown(Keys.E) ||
-    KeyboardState.IsKeyDown(Keys.Space))
+            if (KeyboardState.IsKeyDown(Keys.E) || KeyboardState.IsKeyDown(Keys.Space))
             {
                 movement += Vector3.UnitY;
             }
@@ -280,6 +286,8 @@ namespace PhysicsSimulator.Rendering.Windows
 
             _shader?.Dispose();
 
+            _lightingShader?.Dispose();
+
             base.OnUnload();
         }
 
@@ -291,6 +299,60 @@ namespace PhysicsSimulator.Rendering.Windows
         {
             _shader.SetMatrix4("model", model);
             _shader.SetVector3("color", color);
+
+            mesh.Draw();
+        }
+
+        private void DrawLitMesh(
+            Mesh mesh,
+            Matrix4 model,
+            Vector3 color
+        )
+        {
+            _lightingShader.Use();
+
+            float aspectRatio =
+                (float)ClientSize.X / ClientSize.Y;
+
+            _lightingShader.SetMatrix4(
+                "model",
+                model
+            );
+
+            _lightingShader.SetMatrix4(
+                "view",
+                _camera.GetViewMatrix()
+            );
+
+            _lightingShader.SetMatrix4(
+                "projection",
+                _camera.GetProjectionMatrix(aspectRatio)
+            );
+
+            _lightingShader.SetVector3(
+                "objectColor",
+                color
+            );
+
+            _lightingShader.SetVector3(
+                "lightDirection",
+                _light.Direction
+            );
+
+            _lightingShader.SetVector3(
+                "lightColor",
+                _light.Color
+            );
+
+            _lightingShader.SetFloat(
+                "ambientIntensity",
+                _light.AmbientIntensity
+            );
+
+            _lightingShader.SetFloat(
+                "diffuseIntensity",
+                _light.DiffuseIntensity
+            );
 
             mesh.Draw();
         }
