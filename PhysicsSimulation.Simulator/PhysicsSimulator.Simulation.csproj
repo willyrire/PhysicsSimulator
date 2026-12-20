@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj" />
+    <ProjectReference Include="..\PhysicsSimulator.Engine\PhysicsSimulator.Engine.csproj" />
+    <ProjectReference Include="..\PhysicsSimulator.Mathematics\PhysicsSimulator.Mathematics.csproj" />
+    <ProjectReference Include="..\PhysicsSimulator.Rendering\PhysicsSimulator.Rendering.csproj" />
+    <ProjectReference Include="..\PhysicsSimulator.Units\PhysicsSimulator.Units.csproj" />
+  </ItemGroup>
+
+</Project>

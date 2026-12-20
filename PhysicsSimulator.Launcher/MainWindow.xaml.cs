@@ -1,16 +1,20 @@
-﻿
-using System;
-using System.IO;
-using System.Text.Json;
+﻿using System.IO;
 using System.Windows;
-using System.Windows.Media;
 using Microsoft.Win32;
+using System.Text.Json;
+using System.Windows.Media;
+
+using PhysicsSimulator.Configuration;
+using PhysicsSimulator.Configuration.Models;
+using PhysicsSimulator.Configuration.Exceptions;
+using System.Diagnostics;
 
 namespace PhysicsSimulator.Launcher
 {
     public partial class MainWindow : Window
     {
         private string? _configurationPath;
+        private SimulationConfiguration? _configuration;
 
         public MainWindow()
         {
@@ -39,7 +43,9 @@ namespace PhysicsSimulator.Launcher
 
         private void LoadConfiguration(string filePath)
         {
+            _configuration = null;
             _configurationPath = null;
+
             LaunchButton.IsEnabled = false;
 
             FilePathTextBox.Text = filePath;
@@ -48,18 +54,13 @@ namespace PhysicsSimulator.Launcher
             {
                 string json = File.ReadAllText(filePath);
 
+                SimulationConfiguration configuration =
+                    SimulationLoader.Parse(json);
+
                 using JsonDocument document =
                     JsonDocument.Parse(json);
 
-                if (document.RootElement.ValueKind
-                    != JsonValueKind.Object)
-                {
-                    throw new JsonException(
-                        "The configuration must be a JSON object."
-                    );
-                }
-
-                string formattedJson =
+                JsonPreviewTextBox.Text =
                     JsonSerializer.Serialize(
                         document.RootElement,
                         new JsonSerializerOptions
@@ -68,16 +69,23 @@ namespace PhysicsSimulator.Launcher
                         }
                     );
 
-                JsonPreviewTextBox.Text = formattedJson;
-
+                _configuration = configuration;
                 _configurationPath = filePath;
 
                 SetStatus(
-                    "JSON configuration loaded successfully.",
+                    $"{configuration.Name} — " +
+                    $"{configuration.Bodies.Count} bodies loaded.",
                     "#22C55E"
                 );
 
                 LaunchButton.IsEnabled = true;
+            }
+            catch (ConfigurationValidationException exception)
+            {
+                ShowConfigurationError(
+                    "Configuration validation failed:\n\n" +
+                    string.Join("\n", exception.Errors)
+                );
             }
             catch (JsonException exception)
             {
@@ -95,8 +103,10 @@ namespace PhysicsSimulator.Launcher
             }
         }
 
+
         private void ShowConfigurationError(string message)
         {
+            _configuration = null;
             _configurationPath = null;
 
             LaunchButton.IsEnabled = false;
@@ -127,16 +137,61 @@ namespace PhysicsSimulator.Launcher
             RoutedEventArgs e
         )
         {
-            if (_configurationPath is null)
+            if (_configurationPath is null ||
+                _configuration is null)
                 return;
 
-            MessageBox.Show(
-                this,
-                $"Selected configuration:\n{_configurationPath}",
-                "Simulation Launcher",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
+            string executablePath = Path.Combine(
+                AppContext.BaseDirectory,
+                "Simulator",
+                "PhysicsSimulator.App.exe"
             );
+
+            if (!File.Exists(executablePath))
+            {
+                MessageBox.Show(
+                    this,
+                    $"Simulator executable not found:\n{executablePath}",
+                    "Launch error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+
+                return;
+            }
+
+            try
+            {
+                ProcessStartInfo startInfo = new()
+                {
+                    FileName = executablePath,
+                    WorkingDirectory = Path.GetDirectoryName(executablePath)!,
+                    UseShellExecute = false
+                };
+
+                startInfo.ArgumentList.Add(_configurationPath);
+
+                using Process process =
+                    Process.Start(startInfo)
+                    ?? throw new InvalidOperationException(
+                        "Unable to start simulation."
+                    );
+
+                SetStatus(
+                    "Simulation process started.",
+                    "#22C55E"
+                );
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(
+                    this,
+                    exception.Message,
+                    "Launch error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+            }
         }
     }
 }

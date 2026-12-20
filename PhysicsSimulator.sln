@@ -17,6 +17,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.App", "Phy
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Launcher", "PhysicsSimulator.Launcher\PhysicsSimulator.Launcher.csproj", "{9128AD06-7CF2-495F-A5A7-829B835FDFFE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Configuration", "PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj", "{60EA3211-15A2-4EA3-A179-138588B9C9AC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Simulation", "PhysicsSimulation.Simulator\PhysicsSimulator.Simulation.csproj", "{F334AB82-5F96-449A-8C6E-01DFB1FD2830}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +55,14 @@ Global
 		{9128AD06-7CF2-495F-A5A7-829B835FDFFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9128AD06-7CF2-495F-A5A7-829B835FDFFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9128AD06-7CF2-495F-A5A7-829B835FDFFE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{60EA3211-15A2-4EA3-A179-138588B9C9AC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60EA3211-15A2-4EA3-A179-138588B9C9AC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60EA3211-15A2-4EA3-A179-138588B9C9AC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60EA3211-15A2-4EA3-A179-138588B9C9AC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F334AB82-5F96-449A-8C6E-01DFB1FD2830}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F334AB82-5F96-449A-8C6E-01DFB1FD2830}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F334AB82-5F96-449A-8C6E-01DFB1FD2830}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F334AB82-5F96-449A-8C6E-01DFB1FD2830}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

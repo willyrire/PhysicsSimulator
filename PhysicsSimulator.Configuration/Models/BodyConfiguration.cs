@@ -1,0 +1,22 @@
+﻿namespace PhysicsSimulator.Configuration.Models
+{
+    public sealed class BodyConfiguration
+    {
+        public required string Id { get; init; }
+
+        public required string Name { get; init; }
+
+        public required double Mass { get; init; }
+
+        public double[] Position { get; init; }
+            = [0, 0, 0];
+
+        public double[] Velocity { get; init; }
+            = [0, 0, 0];
+
+        public required GeometryConfiguration Geometry { get; init; }
+
+        public AppearanceConfiguration Appearance { get; init; }
+            = new();
+    }
+}

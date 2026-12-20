@@ -8,6 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PhysicsSimulation.Simulator\PhysicsSimulator.Simulation.csproj" />
+    <ProjectReference Include="..\PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj" />
     <ProjectReference Include="..\PhysicsSimulator.Engine\PhysicsSimulator.Engine.csproj" />
     <ProjectReference Include="..\PhysicsSimulator.Rendering\PhysicsSimulator.Rendering.csproj" />
   </ItemGroup>

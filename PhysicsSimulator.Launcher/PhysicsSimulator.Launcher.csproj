@@ -1,11 +1,33 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference
+            Include="..\PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj" />
+
+		<ProjectReference
+            Include="..\PhysicsSimulator.App\PhysicsSimulator.App.csproj"
+            ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+	<Target Name="CopySimulator" AfterTargets="Build">
+
+		<ItemGroup>
+			<SimulatorFiles Include="..\PhysicsSimulator.App\bin\$(Configuration)\net8.0\**\*"/>
+		</ItemGroup>
+
+		<Copy
+            SourceFiles="@(SimulatorFiles)"
+            DestinationFiles="@(SimulatorFiles->'$(OutDir)Simulator\%(RecursiveDir)%(Filename)%(Extension)')"
+            SkipUnchangedFiles="true"/>
+
+	</Target>
 
 </Project>
