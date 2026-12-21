@@ -69,5 +69,14 @@ namespace PhysicsSimulator.Units.Vectors
                 )
             );
         }
+
+        public static Velocity Cross(
+            Velocity velocity,
+            Vector3D dimensionless)
+        {
+            return new Velocity(
+                Vector3D.Cross(velocity.MetersPerSecond, dimensionless)
+            );
+        }
     }
 }

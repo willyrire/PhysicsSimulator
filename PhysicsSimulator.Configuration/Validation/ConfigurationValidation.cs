@@ -57,11 +57,10 @@ namespace PhysicsSimulator.Configuration.Validation
                 errors
             );
 
-            if (simulation.Integrator != "semiImplicitEuler")
+            if (simulation.Integrator is not ("semiImplicitEuler" or "boris"))
             {
                 errors.Add(
-                    $"simulation.integrator: Unsupported integrator " +
-                    $"'{simulation.Integrator}'."
+                    $"simulation.integrator: Unsupported integrator '{simulation.Integrator}'."
                 );
             }
         }

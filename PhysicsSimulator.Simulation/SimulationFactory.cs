@@ -4,6 +4,7 @@ using PhysicsSimulator.Configuration.Validation;
 using PhysicsSimulator.Engine.Bodies;
 using PhysicsSimulator.Engine.Collisions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
+using PhysicsSimulator.Engine.Fields;
 using PhysicsSimulator.Engine.Forces;
 using PhysicsSimulator.Engine.Integration;
 using PhysicsSimulator.Engine.Simulation;
@@ -18,22 +19,37 @@ using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Units.Vectors.Electrics;
 using RenderScene = PhysicsSimulator.Rendering.Scene.Scene;
 
+
 namespace PhysicsSimulator.Simulation
 {
     public static class SimulationFactory
     {
         public static SimulationController Create(
-            SimulationConfiguration configuration,
-            MeshLibrary meshLibrary
-        )
+    SimulationConfiguration configuration,
+    MeshLibrary meshLibrary
+)
         {
             ArgumentNullException.ThrowIfNull(configuration);
             ArgumentNullException.ThrowIfNull(meshLibrary);
 
             ConfigurationValidator.Validate(configuration);
 
+            // Create the shared magnetic field provider.
+            var electromagnetism = configuration.Environment.Electromagnetism;
+
+            double[] b = electromagnetism.MagneticField;
+
+            IMagneticField magneticField = new UniformMagneticField(
+                new MagneticField(
+                    electromagnetism.Enabled
+                        ? new Vector3D(b[0], b[1], b[2])
+                        : Vector3D.Zero
+                )
+            );
+
             IIntegrator integrator = CreateIntegrator(
-                configuration.Simulation.Integrator
+                configuration.Simulation.Integrator,
+                magneticField
             );
 
             PhysicsWorld world = new(integrator);
@@ -56,7 +72,8 @@ namespace PhysicsSimulator.Simulation
 
             ConfigureEnvironment(
                 world,
-                configuration.Environment
+                configuration.Environment,
+                magneticField
             );
 
             foreach (BodyConfiguration body in configuration.Bodies)
@@ -75,18 +92,17 @@ namespace PhysicsSimulator.Simulation
                 controller.Pause();
             }
 
-
-
             return controller;
         }
 
         private static IIntegrator CreateIntegrator(
-            string name
-        )
+            string name,
+            IMagneticField magneticField)
         {
             return name switch
             {
                 "semiImplicitEuler" => new EulerIntegrator(),
+                "boris" => new BorisIntegrator(magneticField),
 
                 _ => throw new NotSupportedException(
                     $"Integrator '{name}' is not supported."
@@ -96,8 +112,8 @@ namespace PhysicsSimulator.Simulation
 
         private static void ConfigureEnvironment(
             PhysicsWorld world,
-            EnvironmentConfiguration configuration
-        )
+            EnvironmentConfiguration configuration,
+            IMagneticField magneticField)
         {
             /**
              * Si la gravité est activée
@@ -148,15 +164,18 @@ namespace PhysicsSimulator.Simulation
             if (configuration.Electromagnetism.Enabled)
             {
                 double[] e = configuration.Electromagnetism.ElectricField;
-                double[] b = configuration.Electromagnetism.MagneticField;
 
-                world.AddForce(
-                    new LorentzForce(
-                        new ElectricField(new Vector3D(e[0], e[1], e[2])),
-                        new MagneticField(new Vector3D(b[0], b[1], b[2]))
+                IElectricField electricField = new UniformElectricField(
+                    new ElectricField(
+                        new Vector3D(e[0], e[1], e[2])
                     )
                 );
+
+                world.AddForce(
+                    new LorentzForce(electricField, magneticField)
+                );
             }
+
             foreach (PlaneConfiguration plane in configuration.Planes)
             {
                 world.AddStaticPlane(

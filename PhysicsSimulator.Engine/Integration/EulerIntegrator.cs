@@ -10,10 +10,7 @@ namespace PhysicsSimulator.Engine.Integration
         {
             ArgumentNullException.ThrowIfNull(body);
 
-            if (deltaTime.Seconds == 0)
-            {
-                return;
-            }
+            if (deltaTime.Seconds == 0) return;
 
             // 1. Calculer la nouvelle vitesse
             Velocity velocity = body.Velocity + (body.Acceleration * deltaTime);

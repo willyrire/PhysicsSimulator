@@ -33,5 +33,10 @@
         {
             return new Time(hours * 3600.0);
         }
+
+        public static Time operator /(Time left, double scalar)
+        {
+            return new Time(left.Seconds / scalar);
+        }
     }
 }

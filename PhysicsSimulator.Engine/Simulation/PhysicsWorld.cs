@@ -1,10 +1,12 @@
 ﻿using PhysicsSimulator.Engine.Bodies;
 using PhysicsSimulator.Engine.Forces;
 using PhysicsSimulator.Units.Scalars;
+using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Engine.Integration;
 using PhysicsSimulator.Engine.Collisions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
 using PhysicsSimulator.Engine.Solvers;
+
 namespace PhysicsSimulator.Engine.Simulation;
 
 public class PhysicsWorld
@@ -121,18 +123,22 @@ public class PhysicsWorld
 
     private void ApplyIndividualForces()
     {
-        if (_forces.Count == 0)
-        {
-            foreach (PhysicalBody body in _bodies)
-                body.ClearForces();
-            return;
-        }
+        bool handlesMagneticForce = _integrator is IMagneticIntegrator;
 
         ForEachBody(body =>
         {
             body.ClearForces();
+
             foreach (IForce force in _forces)
-                body.ApplyForce(force.Calculate(body));
+            {
+                // Magnetic integrators handle the magnetic contribution themselves.
+                Force contribution =
+                    handlesMagneticForce && force is LorentzForce lorentzForce
+                        ? lorentzForce.CalculateElectricForce(body)
+                        : force.Calculate(body);
+
+                body.ApplyForce(contribution);
+            }
         });
     }
 
