@@ -19,6 +19,8 @@ using RenderScene = PhysicsSimulator.Rendering.Scene.Scene;
 using PhysicsSimulator.Engine.Collisions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
 using PhysicsSimulator.Mathematics;
+using PhysicsSimulator.Units.Scalars.Electrics;
+using PhysicsSimulator.Units.Constants;
 
 namespace PhysicsSimulator.Simulation
 {
@@ -95,6 +97,9 @@ namespace PhysicsSimulator.Simulation
             EnvironmentConfiguration configuration
         )
         {
+            /**
+             * Si la gravité est activée
+             */
             if (configuration.Gravity.Enabled)
             {
                 double[] acceleration =
@@ -111,6 +116,17 @@ namespace PhysicsSimulator.Simulation
                 );
             }
 
+            /**
+             * Si les forces électrostatiques sont activées
+             */
+            if (configuration.Electrostatics.Enabled)
+            {
+                world.AddPairwiseForce(new ElectrostaticForce());
+            }
+
+            /**
+             * Si les forces d'attraction gravitationnel sont activées
+             */
             if (configuration.UniversalGravity.Enabled)
             {
                 world.AddPairwiseForce(new GravitationalForce());
@@ -140,8 +156,9 @@ namespace PhysicsSimulator.Simulation
             MeshLibrary meshLibrary
         )
         {
+            var (Mass, ElectricCharge) = ResolvePhysicalProperties(configuration);
             PhysicalBody body = new(
-                Mass.FromKilograms(configuration.Mass),
+                Mass,
 
                 new Position(
                     configuration.Position[0],
@@ -155,6 +172,8 @@ namespace PhysicsSimulator.Simulation
                     configuration.Velocity[2]
                 )
             );
+
+            body.SetCharge( ElectricCharge );
 
             if (configuration.Collider is not null)
             {
@@ -191,6 +210,44 @@ namespace PhysicsSimulator.Simulation
                 body,
                 renderObject
             );
+        }
+
+        private static (Mass mass, ElectricCharge charge) ResolvePhysicalProperties(
+            BodyConfiguration configuration
+        )
+        {
+            switch (configuration.ParticleType)
+            {
+                case "proton":
+                    return (
+                        PhysicalConstants.ProtonMass,
+                        PhysicalConstants.ElementaryCharge
+                    );
+
+                case "electron":
+                    return (
+                        PhysicalConstants.ElectronMass,
+                        -PhysicalConstants.ElementaryCharge
+                    );
+
+                case "neutron":
+                    return (
+                        PhysicalConstants.NeutronMass,
+                        ElectricCharge.Zero()
+                    );
+
+                case null:
+                    return (
+                        Mass.FromKilograms(configuration.Mass
+                            ?? throw new InvalidOperationException("Mass must be defined.")),
+                        new ElectricCharge(configuration.Charge ?? 0.0)
+                    );
+
+                default:
+                    throw new NotSupportedException(
+                        $"Unsupported particle type: {configuration.ParticleType}"
+                    );
+            }
         }
 
         private static RenderObject CreateRenderObject(

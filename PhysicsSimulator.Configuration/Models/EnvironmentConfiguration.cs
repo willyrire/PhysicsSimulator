@@ -11,4 +11,5 @@ public sealed class EnvironmentConfiguration
     } = new();
 
     public List<PlaneConfiguration> Planes { get; init; } = new();
+    public ElectrostaticsConfiguration Electrostatics { get; set; } = new();
 }

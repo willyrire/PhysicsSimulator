@@ -113,5 +113,10 @@ namespace PhysicsSimulator.Engine.Bodies
 
             Material = material;
         }
+
+        public void SetCharge(ElectricCharge charge)
+        {
+            Charge = charge;
+        }
     }
 }

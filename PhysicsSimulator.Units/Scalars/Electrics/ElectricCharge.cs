@@ -7,20 +7,20 @@ namespace PhysicsSimulator.Units.Scalars.Electrics
     {
         public double Coulombs { get; }
 
-        public ElectricCharge (double coulombs)
-        {
-            Coulombs = coulombs;
-        }
+        public ElectricCharge (double coulombs) => Coulombs = coulombs;
 
         public static Energy operator *(ElectricCharge charge, ElectricPotential potential)
         {
             return new Energy(charge.Coulombs * potential.Volts);
         }
 
-        public static Energy operator *(ElectricPotential potential, ElectricCharge charge)
+        public static Energy operator 
+            *(ElectricPotential potential, ElectricCharge charge)
         {
             return charge * potential;
         }
+
+        public static ElectricCharge Zero() => new ElectricCharge(0.0);
 
         /// <summary>
         /// Permet d'obtenir un champ électrique en divisant la force par la charge
@@ -42,6 +42,11 @@ namespace PhysicsSimulator.Units.Scalars.Electrics
         public static ElectricPotential operator /(Energy energy, ElectricCharge charge)
         {
             return new ElectricPotential(energy.Joules / charge.Coulombs);
+        }
+
+        public static ElectricCharge operator -(ElectricCharge charge)
+        {
+            return new ElectricCharge(-charge.Coulombs);
         }
     }
 }
