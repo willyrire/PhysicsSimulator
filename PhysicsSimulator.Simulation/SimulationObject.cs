@@ -1,5 +1,6 @@
 ﻿using OpenTK.Mathematics;
 using PhysicsSimulator.Engine.Bodies;
+using PhysicsSimulator.Mathematics;
 using PhysicsSimulator.Rendering.Scene;
 
 namespace PhysicsSimulator.Simulation
@@ -29,14 +30,14 @@ namespace PhysicsSimulator.Simulation
             Synchronize();
         }
 
-        public void Synchronize()
+        public void Synchronize(double renderScale = 1.0)
         {
-            var position = Body.Position.Meters;
+            Vector3D position = Body.Position.Meters;
 
             RenderObject.Position = new Vector3(
-                (float)position.X,
-                (float)position.Y,
-                (float)position.Z
+                (float)(position.X * renderScale),
+                (float)(position.Y * renderScale),
+                (float)(position.Z * renderScale)
             );
         }
     }

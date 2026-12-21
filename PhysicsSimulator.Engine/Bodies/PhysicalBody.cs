@@ -1,14 +1,18 @@
 ﻿using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Units.Vectors;
+using PhysicsSimulator.Units.Scalars.Electrics;
+
 using PhysicsSimulator.Engine.Exceptions;
 using PhysicsSimulator.Engine.Collisions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
-using PhysicsSimulator.Units.Scalars.Electrics;
 
 namespace PhysicsSimulator.Engine.Bodies
 {
     public class PhysicalBody
     {
+        public ParticleType ParticleType { get; private set; } = ParticleType.Custom;
+        public bool IsNucleon =>
+            ParticleType is ParticleType.Proton or ParticleType.Neutron;
         public ICollider? Collider { get; private set; }
 
         public ElectricCharge Charge { get; private set; }
@@ -117,6 +121,11 @@ namespace PhysicsSimulator.Engine.Bodies
         public void SetCharge(ElectricCharge charge)
         {
             Charge = charge;
+        }
+
+        public void SetParticleType(ParticleType particleType)
+        {
+            ParticleType = particleType;
         }
     }
 }

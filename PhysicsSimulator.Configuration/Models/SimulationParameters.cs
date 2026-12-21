@@ -10,5 +10,7 @@
             = "semiImplicitEuler";
 
         public bool StartPaused { get; init; } = false;
+
+        public double RenderScale { get; set; } = 1.0;
     }
 }

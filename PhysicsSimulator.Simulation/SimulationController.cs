@@ -12,6 +12,8 @@ namespace PhysicsSimulator.Simulation
 
         private double _accumulator;
 
+        public double RenderScale { get; }
+
         private double _timeScale = 1.0;
 
         public PhysicsWorld World { get; }
@@ -49,22 +51,23 @@ namespace PhysicsSimulator.Simulation
         public SimulationController(
             PhysicsWorld world,
             RenderScene scene,
-            Time fixedTimeStep
+            Time fixedTimeStep,
+            double renderScale = 1.0
         )
         {
             ArgumentNullException.ThrowIfNull(world);
             ArgumentNullException.ThrowIfNull(scene);
 
             if (fixedTimeStep.Seconds <= 0)
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(fixedTimeStep)
-                );
-            }
+                throw new ArgumentOutOfRangeException(nameof(fixedTimeStep));
+
+            if (!double.IsFinite(renderScale) || renderScale <= 0)
+                throw new ArgumentOutOfRangeException(nameof(renderScale));
 
             World = world;
             Scene = scene;
             FixedTimeStep = fixedTimeStep;
+            RenderScale = renderScale;
         }
 
         public void AddObject(SimulationObject obj)
@@ -86,7 +89,7 @@ namespace PhysicsSimulator.Simulation
                 );
             }
 
-            obj.Synchronize();
+            obj.Synchronize(RenderScale);
 
             World.AddBody(obj.Body);
             Scene.AddObject(obj.RenderObject);
@@ -185,7 +188,7 @@ namespace PhysicsSimulator.Simulation
         {
             foreach (SimulationObject obj in _objects.Values)
             {
-                obj.Synchronize();
+                obj.Synchronize(RenderScale);
             }
         }
     }

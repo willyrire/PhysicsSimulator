@@ -20,7 +20,7 @@ namespace PhysicsSimulator.Units.Scalars.Electrics
             return charge * potential;
         }
 
-        public static ElectricCharge Zero() => new ElectricCharge(0.0);
+        public static ElectricCharge Zero => new(0.0);
 
         /// <summary>
         /// Permet d'obtenir un champ électrique en divisant la force par la charge

@@ -132,6 +132,15 @@ namespace PhysicsSimulator.Simulation
                 world.AddPairwiseForce(new GravitationalForce());
             }
 
+            /**
+             * Si les forces nucléaires sont activés
+             */
+
+            if (configuration.NuclearForce.Enabled)
+            {
+                world.AddPairwiseForce(new NuclearForce());
+            }
+
             foreach (PlaneConfiguration plane in configuration.Planes)
             {
                 world.AddStaticPlane(
@@ -156,7 +165,7 @@ namespace PhysicsSimulator.Simulation
             MeshLibrary meshLibrary
         )
         {
-            var (Mass, ElectricCharge) = ResolvePhysicalProperties(configuration);
+            var (Mass, ElectricCharge, ParticleType) = ResolvePhysicalProperties(configuration);
             PhysicalBody body = new(
                 Mass,
 
@@ -174,6 +183,7 @@ namespace PhysicsSimulator.Simulation
             );
 
             body.SetCharge( ElectricCharge );
+            body.SetParticleType( ParticleType );
 
             if (configuration.Collider is not null)
             {
@@ -212,7 +222,7 @@ namespace PhysicsSimulator.Simulation
             );
         }
 
-        private static (Mass mass, ElectricCharge charge) ResolvePhysicalProperties(
+        private static (Mass mass, ElectricCharge charge, ParticleType particleType) ResolvePhysicalProperties(
             BodyConfiguration configuration
         )
         {
@@ -221,26 +231,30 @@ namespace PhysicsSimulator.Simulation
                 case "proton":
                     return (
                         PhysicalConstants.ProtonMass,
-                        PhysicalConstants.ElementaryCharge
+                        PhysicalConstants.ElementaryCharge,
+                        ParticleType.Proton
                     );
 
                 case "electron":
                     return (
                         PhysicalConstants.ElectronMass,
-                        -PhysicalConstants.ElementaryCharge
+                        -PhysicalConstants.ElementaryCharge,
+                        ParticleType.Electron
                     );
 
                 case "neutron":
                     return (
                         PhysicalConstants.NeutronMass,
-                        ElectricCharge.Zero()
+                        ElectricCharge.Zero,
+                        ParticleType.Neutron
                     );
 
                 case null:
                     return (
                         Mass.FromKilograms(configuration.Mass
                             ?? throw new InvalidOperationException("Mass must be defined.")),
-                        new ElectricCharge(configuration.Charge ?? 0.0)
+                        new ElectricCharge(configuration.Charge ?? 0.0),
+                        ParticleType.Custom
                     );
 
                 default:

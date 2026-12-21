@@ -19,7 +19,7 @@ namespace PhysicsSimulator.Units.Vectors
         {
         }
 
-        public static Force Zero => new Force(Vector3D.Zero);
+        public static Force Zero => new(Vector3D.Zero);
 
         /// <summary>
         /// Additionne deux forces.
