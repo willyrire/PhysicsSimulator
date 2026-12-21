@@ -6,55 +6,52 @@ using PhysicsSimulator.App.Windows;
 using PhysicsSimulator.Configuration;
 using PhysicsSimulator.Configuration.Models;
 
-if (args.Length == 0)
+namespace PhysicsSimulator.App;
+
+internal static class Program
 {
-    Console.WriteLine(
-        "Usage: PhysicsSimulator.App.exe <configuration.json>"
-    );
-
-    return;
-}
-
-Console.WriteLine(
-    $"Debugger attached: {System.Diagnostics.Debugger.IsAttached}"
-);
-
-try
-{
-    string configurationPath = args[0];
-
-    SimulationConfiguration configuration =
-        SimulationLoader.Load(configurationPath);
-
-    GameWindowSettings gameSettings = new()
+    [STAThread]
+    public static void Main(string[] args)
     {
-        UpdateFrequency = 120
-    };
+        try
+        {
+            SimulationConfiguration? configuration = null;
 
-    NativeWindowSettings windowSettings = new()
-    {
-        ClientSize = new Vector2i(1280, 720),
+            if (args.Length > 0)
+            {
+                configuration = SimulationLoader.Load(args[0]);
+            }
 
-        Title = configuration.Name,
+            GameWindowSettings gameSettings = new()
+            {
+                UpdateFrequency = 120
+            };
 
-        API = ContextAPI.OpenGL,
+            NativeWindowSettings windowSettings = new()
+            {
+                ClientSize = new Vector2i(1280, 720),
+                Title = configuration?.Name ?? "Physics Simulator",
+                API = ContextAPI.OpenGL,
+                APIVersion = new Version(3, 3),
+                Profile = ContextProfile.Core
+            };
 
-        APIVersion = new Version(3, 3),
+            using SimulationWindow window = new(
+                gameSettings,
+                windowSettings,
+                configuration
+            );
 
-        Profile = ContextProfile.Core
-    };
+            window.Run();
+        }
+        catch (Exception exception)
+        {
+            System.Windows.Forms.MessageBox.Show(
+                exception.ToString(),
+                "Physics Simulator - Error"
+            );
 
-    using SimulationWindow window = new(
-        gameSettings,
-        windowSettings,
-        configuration
-    );
-
-    window.Run();
-}
-catch (Exception exception)
-{
-    Console.Error.WriteLine(exception);
-
-    Environment.ExitCode = 1;
+            Environment.ExitCode = 1;
+        }
+    }
 }

@@ -9,6 +9,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <PackageReference Include="ImGui.NET" Version="1.91.6.1" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj" />
 
 		<ProjectReference Include="..\PhysicsSimulator.App\PhysicsSimulator.App.csproj" ReferenceOutputAssembly="false" />
