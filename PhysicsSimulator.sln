@@ -19,7 +19,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Launcher",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Configuration", "PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj", "{60EA3211-15A2-4EA3-A179-138588B9C9AC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Simulation", "PhysicsSimulation.Simulator\PhysicsSimulator.Simulation.csproj", "{F334AB82-5F96-449A-8C6E-01DFB1FD2830}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhysicsSimulator.Simulation", "PhysicsSimulator.Simulation\PhysicsSimulator.Simulation.csproj", "{F334AB82-5F96-449A-8C6E-01DFB1FD2830}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
