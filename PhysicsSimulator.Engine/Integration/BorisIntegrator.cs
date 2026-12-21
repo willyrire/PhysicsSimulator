@@ -26,7 +26,7 @@ public sealed class BorisIntegrator : IMagneticIntegrator
 
         Time halfStep = deltaTime / 2.0;
 
-        Acceleration a = body.Acceleration;
+        Acceleration a = body.NonMagneticAcceleration;
         MagneticField b = _magneticField.Evaluate(body.Position);
 
         AngularVelocity omega = AngularVelocity.FromCyclotron(

@@ -25,9 +25,16 @@ namespace PhysicsSimulator.Engine.Bodies
 
         public Velocity Velocity { get; private set; }
 
-        public Force NetForce { get; private set; }
+        public Force NonMagneticForce { get; private set; } = Force.Zero;
+
+        public Force MagneticForce { get; private set; } = Force.Zero;
+
+        public Force NetForce => NonMagneticForce + MagneticForce;
 
         public Acceleration Acceleration => NetForce / Mass;
+
+        public Acceleration NonMagneticAcceleration =>
+            NonMagneticForce / Mass;
 
         public Momentum Momentum => Mass * Velocity;
 
@@ -50,7 +57,6 @@ namespace PhysicsSimulator.Engine.Bodies
             Mass = mass;
             Position = position;
             Velocity = velocity;
-            NetForce = Force.Zero;
         }
 
         /// <summary>
@@ -58,7 +64,12 @@ namespace PhysicsSimulator.Engine.Bodies
         /// </summary>
         public void ApplyForce(Force force)
         {
-            NetForce += force;
+            NonMagneticForce += force;
+        }
+
+        public void ApplyMagneticForce(Force force)
+        {
+            MagneticForce += force;
         }
 
         /// <summary>
@@ -79,7 +90,8 @@ namespace PhysicsSimulator.Engine.Bodies
         /// </summary>
         public void ClearForces()
         {
-            NetForce = Force.Zero;
+            NonMagneticForce = Force.Zero;
+            MagneticForce = Force.Zero;
         }
 
         /// <summary>

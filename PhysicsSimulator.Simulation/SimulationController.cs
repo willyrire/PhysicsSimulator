@@ -48,6 +48,10 @@ namespace PhysicsSimulator.Simulation
             }
         }
 
+        public int TrailSampleInterval { get; set; } = 16;
+
+        private int _trailSampleCounter;
+
         public SimulationController(
             PhysicsWorld world,
             RenderScene scene,
@@ -90,6 +94,7 @@ namespace PhysicsSimulator.Simulation
             }
 
             obj.Synchronize(RenderScale);
+            obj.RecordTrail(RenderScale);
 
             World.AddBody(obj.Body);
             Scene.AddObject(obj.RenderObject);
@@ -169,8 +174,9 @@ namespace PhysicsSimulator.Simulation
             {
                 World.Step(FixedTimeStep);
 
-                _accumulator -= step;
+                RecordTrails();
 
+                _accumulator -= step;
                 subSteps++;
             }
 
@@ -181,6 +187,8 @@ namespace PhysicsSimulator.Simulation
         {
             World.Step(FixedTimeStep);
 
+            RecordTrails();
+
             Synchronize();
         }
 
@@ -189,6 +197,21 @@ namespace PhysicsSimulator.Simulation
             foreach (SimulationObject obj in _objects.Values)
             {
                 obj.Synchronize(RenderScale);
+            }
+        }
+
+        private void RecordTrails()
+        {
+            _trailSampleCounter++;
+
+            if (_trailSampleCounter < TrailSampleInterval)
+                return;
+
+            _trailSampleCounter = 0;
+
+            foreach (SimulationObject obj in _objects.Values)
+            {
+                obj.RecordTrail(RenderScale);
             }
         }
     }

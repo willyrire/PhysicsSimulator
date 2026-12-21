@@ -123,21 +123,26 @@ public class PhysicsWorld
 
     private void ApplyIndividualForces()
     {
-        bool handlesMagneticForce = _integrator is IMagneticIntegrator;
-
         ForEachBody(body =>
         {
             body.ClearForces();
 
             foreach (IForce force in _forces)
             {
-                // Magnetic integrators handle the magnetic contribution themselves.
-                Force contribution =
-                    handlesMagneticForce && force is LorentzForce lorentzForce
-                        ? lorentzForce.CalculateElectricForce(body)
-                        : force.Calculate(body);
+                if (force is LorentzForce lorentzForce)
+                {
+                    body.ApplyForce(
+                        lorentzForce.CalculateElectricForce(body)
+                    );
 
-                body.ApplyForce(contribution);
+                    body.ApplyMagneticForce(
+                        lorentzForce.CalculateMagneticForce(body)
+                    );
+                }
+                else
+                {
+                    body.ApplyForce(force.Calculate(body));
+                }
             }
         });
     }

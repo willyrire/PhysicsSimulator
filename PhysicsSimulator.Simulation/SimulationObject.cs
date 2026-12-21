@@ -2,6 +2,7 @@
 using PhysicsSimulator.Engine.Bodies;
 using PhysicsSimulator.Mathematics;
 using PhysicsSimulator.Rendering.Scene;
+using PhysicsSimulator.Rendering.Visualization.Trails;
 
 namespace PhysicsSimulator.Simulation
 {
@@ -10,6 +11,8 @@ namespace PhysicsSimulator.Simulation
         public string Id { get; }
 
         public PhysicalBody Body { get; }
+
+        public Trail Trail { get; } = new(2048);
 
         public RenderObject RenderObject { get; }
 
@@ -32,9 +35,20 @@ namespace PhysicsSimulator.Simulation
 
         public void Synchronize(double renderScale = 1.0)
         {
+            RenderObject.Position =
+                GetRenderPosition(renderScale);
+        }
+
+        public void RecordTrail(double renderScale)
+        {
+            Trail.Add(GetRenderPosition(renderScale));
+        }
+
+        private Vector3 GetRenderPosition(double renderScale)
+        {
             Vector3D position = Body.Position.Meters;
 
-            RenderObject.Position = new Vector3(
+            return new Vector3(
                 (float)(position.X * renderScale),
                 (float)(position.Y * renderScale),
                 (float)(position.Z * renderScale)
