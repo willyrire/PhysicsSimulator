@@ -1,12 +1,17 @@
 ﻿using PhysicsSimulator.Engine.Bodies;
 using PhysicsSimulator.Engine.Forces;
+using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Engine.Integration;
-using PhysicsSimulator.Units.Scalars;   
-
+using PhysicsSimulator.Engine.Collisions;
+using PhysicsSimulator.Engine.Collisions.Colliders;
 namespace PhysicsSimulator.Engine.Simulation
 {
     public class PhysicsWorld
     {
+        private readonly List<(
+            PlaneCollider Collider,
+            PhysicsMaterial Material
+        )> _staticPlanes = new();
         public Time ElapsedTime { get; private set; } = Time.FromSeconds(0);
         private readonly List<PhysicalBody> _bodies = new();
         private readonly List<IForce> _forces = new();
@@ -60,32 +65,72 @@ namespace PhysicsSimulator.Engine.Simulation
         public void Step(Time deltaTime)
         {
             if (deltaTime.Seconds == 0)
-            {
                 return;
-            }
 
-            // 1. Réinitialiser toutes les forces
             foreach (PhysicalBody body in _bodies)
-            {
                 body.ClearForces();
-            }
 
-            // 2. Calculer toutes les forces
             foreach (PhysicalBody body in _bodies)
             {
                 foreach (IForce force in _forces)
-                {
                     body.ApplyForce(force.Calculate(body));
+            }
+
+            foreach (PhysicalBody body in _bodies)
+                _integrator.Integrate(body, deltaTime);
+
+            ResolveCollisions();
+
+            ElapsedTime = Time.FromSeconds(
+                ElapsedTime.Seconds + deltaTime.Seconds
+            );
+        }
+
+        public void AddStaticPlane(
+            PlaneCollider collider,
+            PhysicsMaterial material
+        )
+        {
+            ArgumentNullException.ThrowIfNull(collider);
+            ArgumentNullException.ThrowIfNull(material);
+
+            _staticPlanes.Add((collider, material));
+        }
+
+        private void ResolveCollisions()
+        {
+            // Resolve collisions between bodies and static planes
+            foreach (PhysicalBody body in _bodies)
+            {
+                foreach (var plane in _staticPlanes)
+                {
+                    CollisionContact? contact =
+                        CollisionDetector.DetectSpherePlane(
+                            body,
+                            plane.Collider,
+                            plane.Material
+                        );
+
+                    if (contact is not null)
+                        CollisionResolver.Resolve(contact);
                 }
             }
 
-            // 3. Intégrer tous les corps
-            foreach (PhysicalBody body in _bodies)
+            // Resolve collisions between dynamic bodies
+            for (int i = 0; i < _bodies.Count; i++)
             {
-                _integrator.Integrate(body, deltaTime);
-            }
+                for (int j = i + 1; j < _bodies.Count; j++)
+                {
+                    CollisionContact? contact =
+                        CollisionDetector.DetectSphereSphere(
+                            _bodies[i],
+                            _bodies[j]
+                        );
 
-            ElapsedTime = Time.FromSeconds(ElapsedTime.Seconds + deltaTime.Seconds);
+                    if (contact is not null)
+                        CollisionResolver.Resolve(contact);
+                }
+            }
         }
     }
 }

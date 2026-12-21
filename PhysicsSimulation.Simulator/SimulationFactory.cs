@@ -16,6 +16,10 @@ using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Units.Vectors;
 using RenderScene = PhysicsSimulator.Rendering.Scene.Scene;
 
+using PhysicsSimulator.Engine.Collisions;
+using PhysicsSimulator.Engine.Collisions.Colliders;
+using PhysicsSimulator.Mathematics;
+
 namespace PhysicsSimulator.Simulation
 {
     public static class SimulationFactory
@@ -88,26 +92,42 @@ namespace PhysicsSimulator.Simulation
 
         private static void ConfigureEnvironment(
             PhysicsWorld world,
-            EnvironmentConfiguration environment
+            EnvironmentConfiguration configuration
         )
         {
-            GravityConfiguration gravity =
-                environment.Gravity;
+            if (configuration.Gravity.Enabled)
+            {
+                double[] acceleration =
+                    configuration.Gravity.Acceleration;
 
-            if (!gravity.Enabled)
-                return;
-
-            double[] acceleration = gravity.Acceleration;
-
-            world.AddForce(
-                new GravityForce(
-                    new Acceleration(
-                        acceleration[0],
-                        acceleration[1],
-                        acceleration[2]
+                world.AddForce(
+                    new GravityForce(
+                        new Acceleration(
+                            acceleration[0],
+                            acceleration[1],
+                            acceleration[2]
+                        )
                     )
-                )
-            );
+                );
+            }
+
+            foreach (PlaneConfiguration plane in configuration.Planes)
+            {
+                world.AddStaticPlane(
+                    new PlaneCollider(
+                        new Vector3D(
+                            plane.Normal[0],
+                            plane.Normal[1],
+                            plane.Normal[2]
+                        ),
+                        plane.Offset
+                    ),
+                    new PhysicsMaterial(
+                        plane.Material.Restitution,
+                        plane.Material.Friction
+                    )
+                );
+            }
         }
 
         private static SimulationObject CreateObject(
@@ -128,6 +148,31 @@ namespace PhysicsSimulator.Simulation
                     configuration.Velocity[0],
                     configuration.Velocity[1],
                     configuration.Velocity[2]
+                )
+            );
+
+            if (configuration.Collider is not null)
+            {
+                ICollider collider = configuration.Collider.Type switch
+                {
+                    "sphere" => new SphereCollider(
+                        Distance.FromMeters(
+                            configuration.Collider.Radius
+                        )
+                    ),
+
+                    _ => throw new NotSupportedException(
+                        $"Unsupported collider: {configuration.Collider.Type}"
+                    )
+                };
+
+                body.SetCollider(collider);
+            }
+
+            body.SetMaterial(
+                new PhysicsMaterial(
+                    configuration.Material.Restitution,
+                    configuration.Material.Friction
                 )
             );
 

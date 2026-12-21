@@ -15,6 +15,10 @@ if (args.Length == 0)
     return;
 }
 
+Console.WriteLine(
+    $"Debugger attached: {System.Diagnostics.Debugger.IsAttached}"
+);
+
 try
 {
     string configurationPath = args[0];

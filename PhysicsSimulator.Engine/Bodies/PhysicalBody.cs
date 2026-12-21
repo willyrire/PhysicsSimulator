@@ -1,11 +1,16 @@
 ﻿using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Engine.Exceptions;
+using PhysicsSimulator.Engine.Collisions;
+using PhysicsSimulator.Engine.Collisions.Colliders;
 
 namespace PhysicsSimulator.Engine.Bodies
 {
     public class PhysicalBody
     {
+        public ICollider? Collider { get; private set; }
+
+        public PhysicsMaterial Material { get; private set; } = new PhysicsMaterial();
         public Mass Mass { get; }
 
         public Position Position { get; private set; }
@@ -91,6 +96,18 @@ namespace PhysicsSimulator.Engine.Bodies
         public void SetVelocity(Velocity velocity)
         {
             Velocity = velocity;
+        }
+
+        public void SetCollider(ICollider? collider)
+        {
+            Collider = collider;
+        }
+
+        public void SetMaterial(PhysicsMaterial material)
+        {
+            ArgumentNullException.ThrowIfNull(material);
+
+            Material = material;
         }
     }
 }

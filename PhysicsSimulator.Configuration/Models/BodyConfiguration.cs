@@ -8,15 +8,16 @@
 
         public required double Mass { get; init; }
 
-        public double[] Position { get; init; }
-            = [0, 0, 0];
+        public double[] Position { get; init; } = [0, 0, 0];
 
-        public double[] Velocity { get; init; }
-            = [0, 0, 0];
+        public double[] Velocity { get; init; } = [0, 0, 0];
 
         public required GeometryConfiguration Geometry { get; init; }
 
-        public AppearanceConfiguration Appearance { get; init; }
-            = new();
+        public ColliderConfiguration? Collider { get; init; }
+
+        public MaterialConfiguration Material { get; init; } = new();
+
+        public AppearanceConfiguration Appearance { get; init; } = new();
     }
 }

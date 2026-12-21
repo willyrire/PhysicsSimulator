@@ -74,12 +74,18 @@ namespace PhysicsSimulator.Configuration.Validation
             if (environment.Gravity is null)
             {
                 errors.Add("environment.gravity: Cannot be null.");
-                return;
+            }
+            else
+            {
+                ValidateVector(
+                    environment.Gravity.Acceleration,
+                    "environment.gravity.acceleration",
+                    errors
+                );
             }
 
-            ValidateVector(
-                environment.Gravity.Acceleration,
-                "environment.gravity.acceleration",
+            ValidatePlanes(
+                environment.Planes,
                 errors
             );
         }
@@ -158,6 +164,18 @@ namespace PhysicsSimulator.Configuration.Validation
             ValidateGeometry(
                 body.Geometry,
                 $"{path}.geometry",
+                errors
+            );
+
+            ValidateCollider(
+                body.Collider,
+                $"{path}.collider",
+                errors
+            );
+
+            ValidateMaterial(
+                body.Material,
+                $"{path}.material",
                 errors
             );
 
@@ -284,6 +302,174 @@ namespace PhysicsSimulator.Configuration.Validation
             }
 
             return true;
+        }
+
+        private static void ValidateMaterial(
+            MaterialConfiguration? material,
+            string path,
+            List<string> errors
+        )
+        {
+            if (material is null)
+            {
+                errors.Add($"{path} is required.");
+                return;
+            }
+
+            if (!double.IsFinite(material.Restitution) ||
+                material.Restitution < 0 ||
+                material.Restitution > 1)
+            {
+                errors.Add(
+                    $"{path}.restitution must be between 0 and 1."
+                );
+            }
+
+            if (!double.IsFinite(material.Friction) ||
+                material.Friction < 0)
+            {
+                errors.Add(
+                    $"{path}.friction must be finite and non-negative."
+                );
+            }
+        }
+
+        private static void ValidateCollider(
+            ColliderConfiguration? collider,
+            string path,
+            List<string> errors
+        )
+        {
+            // Colliders are optional
+            if (collider is null)
+                return;
+
+            switch (collider.Type)
+            {
+                case "sphere":
+
+                    if (!double.IsFinite(collider.Radius) ||
+                        collider.Radius <= 0)
+                    {
+                        errors.Add(
+                            $"{path}.radius must be finite and positive."
+                        );
+                    }
+
+                    break;
+
+                default:
+
+                    errors.Add(
+                        $"{path}.type '{collider.Type}' is unsupported."
+                    );
+
+                    break;
+            }
+        }
+
+        private static void ValidatePlanes(
+            List<PlaneConfiguration>? planes,
+            List<string> errors
+        )
+        {
+            if (planes is null)
+            {
+                errors.Add("environment.planes cannot be null.");
+                return;
+            }
+
+            HashSet<string> ids = new(StringComparer.Ordinal);
+
+            for (int i = 0; i < planes.Count; i++)
+            {
+                PlaneConfiguration? plane = planes[i];
+
+                string path = $"environment.planes[{i}]";
+
+                if (plane is null)
+                {
+                    errors.Add($"{path} cannot be null.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(plane.Id))
+                {
+                    errors.Add($"{path}.id is required.");
+                }
+                else if (!ids.Add(plane.Id))
+                {
+                    errors.Add(
+                        $"{path}.id '{plane.Id}' is duplicated."
+                    );
+                }
+
+                if (plane.Normal is null ||
+                    plane.Normal.Length != 3 ||
+                    plane.Normal.Any(x => !double.IsFinite(x)))
+                {
+                    errors.Add(
+                        $"{path}.normal must contain three finite numbers."
+                    );
+                }
+                else if (plane.Normal.All(x => x == 0))
+                {
+                    errors.Add(
+                        $"{path}.normal cannot be a zero vector."
+                    );
+                }
+
+                if (!double.IsFinite(plane.Offset))
+                {
+                    errors.Add($"{path}.offset must be finite.");
+                }
+
+                ValidateMaterial(
+                    plane.Material,
+                    $"{path}.material",
+                    errors
+                );
+
+                ValidatePlaneAppearance(
+                    plane.Appearance,
+                    $"{path}.appearance",
+                    errors
+                );
+            }
+
+        }
+
+        private static void ValidatePlaneAppearance(
+            PlaneAppearanceConfiguration? appearance,
+            string path,
+            List<string> errors
+        )
+        {
+            if (appearance is null)
+            {
+                errors.Add($"{path}: Cannot be null.");
+                return;
+            }
+
+            ValidatePositive(
+                appearance.Size,
+                $"{path}.size",
+                errors
+            );
+
+            if (!ValidateVector(
+                appearance.Color,
+                $"{path}.color",
+                errors
+            ))
+                return;
+
+            if (appearance.Color.Any(x => x < 0 || x > 1))
+            {
+                errors.Add(
+                    $"{path}.color: Components must be between 0 and 1."
+                );
+            }
         }
     }
 }
