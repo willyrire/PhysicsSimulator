@@ -117,7 +117,7 @@ namespace PhysicsSimulator.App.Windows
 
         private void HandleSimulationInput()
         {
-            if (KeyboardState.IsKeyPressed(Keys.P))
+            if (KeyboardState.IsKeyPressed(Keys.Space) || KeyboardState.IsKeyPressed(Keys.P))
             {
                 _simulation.TogglePause();
             }
@@ -226,8 +226,7 @@ namespace PhysicsSimulator.App.Windows
             if (KeyboardState.IsKeyDown(Keys.D))
                 movement += _camera.Right;
 
-            if (KeyboardState.IsKeyDown(Keys.E) ||
-                KeyboardState.IsKeyDown(Keys.Space))
+            if (KeyboardState.IsKeyDown(Keys.E))
             {
                 movement += Vector3.UnitY;
             }
