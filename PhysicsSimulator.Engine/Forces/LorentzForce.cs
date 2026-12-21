@@ -1,5 +1,4 @@
 ﻿using PhysicsSimulator.Engine.Bodies;
-using PhysicsSimulator.Mathematics;
 using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Units.Vectors.Electrics;
 
@@ -18,6 +17,7 @@ public sealed class LorentzForce : IForce
         ElectricField = electricField;
         MagneticField = magneticField;
     }
+
 
     public Force Calculate(PhysicalBody body)
     {

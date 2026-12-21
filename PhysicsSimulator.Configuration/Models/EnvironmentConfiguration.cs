@@ -7,7 +7,7 @@ public sealed class EnvironmentConfiguration
     public List<PlaneConfiguration> Planes { get; init; } = new();
     public NuclearForceConfiguration NuclearForce { get; set; } = new();
     public ElectrostaticsConfiguration Electrostatics { get; set; } = new();
-
+    public ElectromagnetismConfiguration Electromagnetism { get; set; } = new();
     public UniversalGravityConfiguration UniversalGravity
     {
         get;

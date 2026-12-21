@@ -1,26 +1,22 @@
 ﻿using OpenTK.Mathematics;
-
 using PhysicsSimulator.Configuration.Models;
 using PhysicsSimulator.Configuration.Validation;
-
 using PhysicsSimulator.Engine.Bodies;
+using PhysicsSimulator.Engine.Collisions;
+using PhysicsSimulator.Engine.Collisions.Colliders;
 using PhysicsSimulator.Engine.Forces;
 using PhysicsSimulator.Engine.Integration;
 using PhysicsSimulator.Engine.Simulation;
-
+using PhysicsSimulator.Mathematics;
 using PhysicsSimulator.Rendering.Geometry;
 using PhysicsSimulator.Rendering.Meshes;
 using PhysicsSimulator.Rendering.Scene;
-
-using PhysicsSimulator.Units.Scalars;
-using PhysicsSimulator.Units.Vectors;
-using RenderScene = PhysicsSimulator.Rendering.Scene.Scene;
-
-using PhysicsSimulator.Engine.Collisions;
-using PhysicsSimulator.Engine.Collisions.Colliders;
-using PhysicsSimulator.Mathematics;
-using PhysicsSimulator.Units.Scalars.Electrics;
 using PhysicsSimulator.Units.Constants;
+using PhysicsSimulator.Units.Scalars;
+using PhysicsSimulator.Units.Scalars.Electrics;
+using PhysicsSimulator.Units.Vectors;
+using PhysicsSimulator.Units.Vectors.Electrics;
+using RenderScene = PhysicsSimulator.Rendering.Scene.Scene;
 
 namespace PhysicsSimulator.Simulation
 {
@@ -141,12 +137,26 @@ namespace PhysicsSimulator.Simulation
             /**
              * Si les forces nucléaires sont activés
              */
-
             if (configuration.NuclearForce.Enabled)
             {
                 world.AddPairwiseForce(new NuclearForce());
             }
 
+            /**
+             * Si les forces Électromagnétiques sont activées
+             */
+            if (configuration.Electromagnetism.Enabled)
+            {
+                double[] e = configuration.Electromagnetism.ElectricField;
+                double[] b = configuration.Electromagnetism.MagneticField;
+
+                world.AddForce(
+                    new LorentzForce(
+                        new ElectricField(new Vector3D(e[0], e[1], e[2])),
+                        new MagneticField(new Vector3D(b[0], b[1], b[2]))
+                    )
+                );
+            }
             foreach (PlaneConfiguration plane in configuration.Planes)
             {
                 world.AddStaticPlane(

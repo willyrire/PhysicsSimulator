@@ -99,6 +99,25 @@ namespace PhysicsSimulator.Configuration.Validation
                 environment.Planes,
                 errors
             );
+
+            if (environment.Electromagnetism is null)
+            {
+                errors.Add("environment.electromagnetism: Cannot be null.");
+            }
+            else
+            {
+                ValidateVector(
+                    environment.Electromagnetism.ElectricField,
+                    "environment.electromagnetism.electricField",
+                    errors
+                );
+
+                ValidateVector(
+                    environment.Electromagnetism.MagneticField,
+                    "environment.electromagnetism.magneticField",
+                    errors
+                );
+            }
         }
 
         private static void ValidateBodies(
