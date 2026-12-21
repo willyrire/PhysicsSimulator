@@ -30,7 +30,8 @@ internal static class Program
             NativeWindowSettings windowSettings = new()
             {
                 ClientSize = new Vector2i(1280, 720),
-                Title = configuration?.Name ?? "Physics Simulator",
+                WindowState = WindowState.Maximized,
+                Title = "Physics Simulator",
                 API = ContextAPI.OpenGL,
                 APIVersion = new Version(3, 3),
                 Profile = ContextProfile.Core

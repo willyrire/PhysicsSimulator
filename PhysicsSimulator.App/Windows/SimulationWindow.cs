@@ -32,6 +32,7 @@ namespace PhysicsSimulator.App.Windows
 
         private SimulationController? _simulation;
         private SimulationConfiguration? _configuration;
+        private bool _openSimulationRequested = false;
         private bool HasSimulation => _simulation is not null;
         private readonly PauseMenu _pauseMenu = new();
 
@@ -58,6 +59,7 @@ namespace PhysicsSimulator.App.Windows
         {
             base.OnLoad();
 
+            WindowState = WindowState.Maximized;
             VSync = VSyncMode.On;
 
             _renderer = new Renderer();
@@ -74,15 +76,13 @@ namespace PhysicsSimulator.App.Windows
                 ClientSize.Y
             );
 
-            WindowState = WindowState.Maximized;
-
             _pauseMenu.ResumeRequested += ToggleMenu;
 
             _pauseMenu.RestartRequested += ResetSimulation;
 
             _pauseMenu.ExitRequested += Close;
 
-            _pauseMenu.OpenSimulationRequested += OpenSimulationDialog;
+            _pauseMenu.OpenSimulationRequested += RequestOpenSimulation;
 
             if (_configuration is not null)
             {
@@ -99,6 +99,11 @@ namespace PhysicsSimulator.App.Windows
                 CursorState = CursorState.Normal;
                 _isMenuOpen = true;
             }
+        }
+
+        private void RequestOpenSimulation()
+        {
+            _openSimulationRequested = true;
         }
 
         protected override void OnRenderFrame(FrameEventArgs args)
@@ -145,6 +150,19 @@ namespace PhysicsSimulator.App.Windows
         protected override void OnUpdateFrame(FrameEventArgs args)
         {
             base.OnUpdateFrame(args);
+
+            if (WindowState == WindowState.Normal)
+                WindowState = WindowState.Maximized;
+
+            // Process pending requests before checking the simulation.
+            if (_openSimulationRequested)
+            {
+                _openSimulationRequested = false;
+
+                OpenSimulationDialog();
+
+                return;
+            }
 
             if (_simulation is null || _configuration is null)
             {
@@ -273,12 +291,6 @@ namespace PhysicsSimulator.App.Windows
             if (KeyboardState.IsKeyPressed(Keys.F3))
                 settings.Wireframe = !settings.Wireframe;
 
-            if (KeyboardState.IsKeyPressed(Keys.F11))
-            {
-                WindowState = WindowState == WindowState.Fullscreen
-                    ? WindowState.Maximized
-                    : WindowState.Fullscreen;
-            }
         }
 
         private void ToggleMenu()
@@ -407,7 +419,6 @@ namespace PhysicsSimulator.App.Windows
 
         private void OpenSimulationDialog()
         {
-            WindowState = WindowState.Maximized;
             using Forms.OpenFileDialog dialog = new()
             {
                 Title = "Open simulation",
@@ -437,7 +448,6 @@ namespace PhysicsSimulator.App.Windows
 
         private void LoadSimulation(string filePath)
         {
-            WindowState = WindowState.Fullscreen;
             SimulationConfiguration configuration =
                 SimulationLoader.Load(filePath);
 
