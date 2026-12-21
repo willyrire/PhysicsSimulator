@@ -12,6 +12,7 @@
     <ProjectReference Include="..\PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj" />
     <ProjectReference Include="..\PhysicsSimulator.Engine\PhysicsSimulator.Engine.csproj" />
     <ProjectReference Include="..\PhysicsSimulator.Rendering\PhysicsSimulator.Rendering.csproj" />
+    <ProjectReference Include="..\PhysicsSimulator.Simulation\PhysicsSimulator.Simulation.csproj" />
   </ItemGroup>
 
 </Project>

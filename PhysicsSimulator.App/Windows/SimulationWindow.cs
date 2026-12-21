@@ -3,11 +3,11 @@ using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
-using PhysicsSimulator.Configuration.Models;
-using PhysicsSimulator.Rendering.Cameras;
-using PhysicsSimulator.Rendering.Meshes;
-using PhysicsSimulator.Rendering.Renderers;
 using PhysicsSimulator.Simulation;
+using PhysicsSimulator.Rendering.Meshes;
+using PhysicsSimulator.Rendering.Cameras;
+using PhysicsSimulator.Rendering.Renderers;
+using PhysicsSimulator.Configuration.Models;
 
 namespace PhysicsSimulator.App.Windows
 {

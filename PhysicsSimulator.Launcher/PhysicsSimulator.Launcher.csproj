@@ -9,24 +9,20 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference
-            Include="..\PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj" />
+		<ProjectReference Include="..\PhysicsSimulator.Configuration\PhysicsSimulator.Configuration.csproj" />
 
-		<ProjectReference
-            Include="..\PhysicsSimulator.App\PhysicsSimulator.App.csproj"
-            ReferenceOutputAssembly="false" />
+		<ProjectReference Include="..\PhysicsSimulator.App\PhysicsSimulator.App.csproj" ReferenceOutputAssembly="false" />
+
+		<ProjectReference Include="..\PhysicsSimulator.Simulation\PhysicsSimulator.Simulation.csproj" />
 	</ItemGroup>
 
 	<Target Name="CopySimulator" AfterTargets="Build">
 
 		<ItemGroup>
-			<SimulatorFiles Include="..\PhysicsSimulator.App\bin\$(Configuration)\net8.0\**\*"/>
+			<SimulatorFiles Include="..\PhysicsSimulator.App\bin\$(Configuration)\net8.0\**\*" />
 		</ItemGroup>
 
-		<Copy
-            SourceFiles="@(SimulatorFiles)"
-            DestinationFiles="@(SimulatorFiles->'$(OutDir)Simulator\%(RecursiveDir)%(Filename)%(Extension)')"
-            SkipUnchangedFiles="true"/>
+		<Copy SourceFiles="@(SimulatorFiles)" DestinationFiles="@(SimulatorFiles->'$(OutDir)Simulator\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
 
 	</Target>
 
