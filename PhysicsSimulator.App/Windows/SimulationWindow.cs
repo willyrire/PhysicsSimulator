@@ -168,6 +168,13 @@ namespace PhysicsSimulator.App.Windows
 
             if (KeyboardState.IsKeyPressed(Keys.F3))
                 settings.Wireframe = !settings.Wireframe;
+
+            if (KeyboardState.IsKeyPressed(Keys.F11))
+            {
+                WindowState = WindowState == WindowState.Fullscreen
+                    ? WindowState.Normal
+                    : WindowState.Fullscreen;
+            }
         }
 
         private bool HandleCursor()
