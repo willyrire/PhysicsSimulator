@@ -1,5 +1,6 @@
 ﻿using PhysicsSimulator.Mathematics;
 using PhysicsSimulator.Units.Scalars;
+using PhysicsSimulator.Units.Vectors.Electrics;
 
 namespace PhysicsSimulator.Units.Vectors
 {
@@ -57,6 +58,16 @@ namespace PhysicsSimulator.Units.Vectors
         public static Displacement operator *(Time time, Velocity velocity)
         {
             return velocity * time;
+        }
+
+        public static ElectricField operator *(Velocity velocity, MagneticField magneticField)
+        {
+            return new ElectricField(
+                Vector3D.Cross(
+                    velocity.MetersPerSecond,
+                    magneticField.Teslas
+                )
+            );
         }
     }
 }

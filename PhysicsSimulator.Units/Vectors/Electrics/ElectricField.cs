@@ -46,5 +46,12 @@ namespace PhysicsSimulator.Units.Vectors.Electrics
 
             return new ElectricField(unitDirection * component);
         }
+
+        public static ElectricField operator +(ElectricField fieldA, ElectricField fieldB)
+        {
+            return new ElectricField(fieldA.NewtonsPerCoulomb + fieldB.NewtonsPerCoulomb);
+        }
+
+        public static ElectricField Zero => new(Vector3D.Zero);
     }
 }

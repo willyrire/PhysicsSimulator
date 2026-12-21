@@ -1,5 +1,6 @@
 ﻿using PhysicsSimulator.Mathematics;
 using PhysicsSimulator.Units.Scalars;
+using PhysicsSimulator.Units.Vectors.Electrics;
 
 namespace PhysicsSimulator.Units.Vectors
 {
