@@ -42,7 +42,7 @@ public sealed class BorisIntegrator : IMagneticIntegrator
         Vector3D s = (2.0 * t) / (1.0 + t.MagnitudeSquared());
 
         Velocity vPrime = vMinus + Velocity.Cross(vMinus, t);
-        Velocity vPlus = Velocity.Cross(vMinus, s);
+        Velocity vPlus = vMinus + Velocity.Cross(vPrime, s);
 
         Velocity vNew = vPlus + a * halfStep;
 
