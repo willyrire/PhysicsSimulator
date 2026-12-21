@@ -3,6 +3,7 @@ using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Engine.Exceptions;
 using PhysicsSimulator.Engine.Collisions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
+using PhysicsSimulator.Units.Scalars.Electrics;
 
 namespace PhysicsSimulator.Engine.Bodies
 {
@@ -10,7 +11,10 @@ namespace PhysicsSimulator.Engine.Bodies
     {
         public ICollider? Collider { get; private set; }
 
+        public ElectricCharge Charge { get; private set; }
+
         public PhysicsMaterial Material { get; private set; } = new PhysicsMaterial();
+
         public Mass Mass { get; }
 
         public Position Position { get; private set; }

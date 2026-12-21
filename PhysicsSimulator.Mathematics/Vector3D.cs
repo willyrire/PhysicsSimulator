@@ -184,6 +184,9 @@
         /// <summary>
         /// Calcule l'angle en radians entre deux vecteurs.
         /// </summary>
+        /// <param name="a"></param>
+        /// <param name="b"></param>
+        /// <returns>angle en radians</returns>
         public static double Angle(Vector3D a, Vector3D b)
         {
             Vector3D normalizedA = a.Normalize();

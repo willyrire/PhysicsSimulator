@@ -18,5 +18,15 @@
         {
             return new Distance(meters);
         }
+
+        public static bool operator ==(Distance left, double right)
+        {
+            return left.Meters.Equals(right);
+        }
+
+        public static bool operator !=(Distance left, double right) 
+        { 
+            return !left.Meters.Equals(right); 
+        }
     }
 }

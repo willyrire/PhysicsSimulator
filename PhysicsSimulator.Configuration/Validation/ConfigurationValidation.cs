@@ -148,9 +148,9 @@ namespace PhysicsSimulator.Configuration.Validation
                 errors.Add($"{path}.name: Name is required.");
             }
 
-            ValidatePositive(
-                body.Mass,
-                $"{path}.mass",
+            ValidatePhysicalProperties(
+                body,
+                path,
                 errors
             );
 
@@ -474,6 +474,58 @@ namespace PhysicsSimulator.Configuration.Validation
                 errors.Add(
                     $"{path}.color: Components must be between 0 and 1."
                 );
+            }
+        }
+
+        private static void ValidatePhysicalProperties(
+            BodyConfiguration body,
+            string path,
+            List<string> errors
+        )
+        {
+            if (body is null)
+            {
+                errors.Add($"{path} cannot be null.");
+                return;
+            }
+
+            if (body.ParticleType is null)
+            {
+                // Validate custom body mass
+                if (body.Mass is null)
+                {
+                    errors.Add($"{path}.mass must be defined.");
+                }
+                else
+                {
+                    ValidatePositive(body.Mass.Value, $"{path}.mass", errors);
+                }
+
+                // Validate optional electric charge
+                if (body.Charge is not null && !double.IsFinite(body.Charge.Value))
+                {
+                    errors.Add($"{path}.charge must be finite.");
+                }
+            }
+            else
+            {
+                // Validate predefined particle type
+                if (body.ParticleType is not ("proton" or "electron" or "neutron"))
+                {
+                    errors.Add($"{path}.particleType is not valid.");
+                }
+
+                // Prevent overriding predefined mass
+                if (body.Mass is not null)
+                {
+                    errors.Add($"{path}.mass cannot be defined for a predefined particle.");
+                }
+
+                // Prevent overriding predefined charge
+                if (body.Charge is not null)
+                {
+                    errors.Add($"{path}.charge cannot be defined for a predefined particle.");
+                }
             }
         }
     }

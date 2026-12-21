@@ -2,11 +2,15 @@
 {
     public sealed class BodyConfiguration
     {
+        public string? ParticleType { get; init; }
+
+        public double? Charge { get; init; }
+
         public required string Id { get; init; }
 
         public required string Name { get; init; }
 
-        public required double Mass { get; init; }
+        public double? Mass { get; init; }
 
         public double[] Position { get; init; } = [0, 0, 0];
 
