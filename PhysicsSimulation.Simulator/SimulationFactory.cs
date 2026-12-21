@@ -111,6 +111,11 @@ namespace PhysicsSimulator.Simulation
                 );
             }
 
+            if (configuration.UniversalGravity.Enabled)
+            {
+                world.AddPairwiseForce(new GravitationalForce());
+            }
+
             foreach (PlaneConfiguration plane in configuration.Planes)
             {
                 world.AddStaticPlane(

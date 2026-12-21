@@ -84,6 +84,11 @@ namespace PhysicsSimulator.Configuration.Validation
                 );
             }
 
+            if (environment.UniversalGravity is null)
+            {
+                errors.Add("environment.universalGravity cannot be null.");
+            }
+
             ValidatePlanes(
                 environment.Planes,
                 errors

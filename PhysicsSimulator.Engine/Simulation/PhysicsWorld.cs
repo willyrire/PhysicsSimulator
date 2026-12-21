@@ -4,17 +4,17 @@ using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Engine.Integration;
 using PhysicsSimulator.Engine.Collisions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
+using PhysicsSimulator.Units.Vectors;
+
 namespace PhysicsSimulator.Engine.Simulation
 {
     public class PhysicsWorld
     {
-        private readonly List<(
-            PlaneCollider Collider,
-            PhysicsMaterial Material
-        )> _staticPlanes = new();
+        private readonly List<(PlaneCollider Collider, PhysicsMaterial Material)> _staticPlanes = new();
         public Time ElapsedTime { get; private set; } = Time.FromSeconds(0);
         private readonly List<PhysicalBody> _bodies = new();
         private readonly List<IForce> _forces = new();
+        private readonly List<IPairwiseForce> _pairwiseForces = new();
 
         private readonly IIntegrator _integrator;
 
@@ -67,20 +67,34 @@ namespace PhysicsSimulator.Engine.Simulation
             if (deltaTime.Seconds == 0)
                 return;
 
+            // Clear accumulated forces
             foreach (PhysicalBody body in _bodies)
+            {
                 body.ClearForces();
+            }
 
+            // Apply individual forces
             foreach (PhysicalBody body in _bodies)
             {
                 foreach (IForce force in _forces)
+                {
                     body.ApplyForce(force.Calculate(body));
+                }
             }
 
-            foreach (PhysicalBody body in _bodies)
-                _integrator.Integrate(body, deltaTime);
+            // Apply interactions between bodies
+            ApplyPairwiseForces();
 
+            // Integrate motion
+            foreach (PhysicalBody body in _bodies)
+            {
+                _integrator.Integrate(body, deltaTime);
+            }
+
+            // Resolve collisions
             ResolveCollisions();
 
+            // Advance simulation time
             ElapsedTime = Time.FromSeconds(
                 ElapsedTime.Seconds + deltaTime.Seconds
             );
@@ -129,6 +143,42 @@ namespace PhysicsSimulator.Engine.Simulation
 
                     if (contact is not null)
                         CollisionResolver.Resolve(contact);
+                }
+            }
+        }
+
+        public void AddPairwiseForce(IPairwiseForce force)
+        {
+            ArgumentNullException.ThrowIfNull(force);
+
+            if (!_pairwiseForces.Contains(force))
+                _pairwiseForces.Add(force);
+        }
+
+        public void RemovePairwiseForce(IPairwiseForce force)
+        {
+            _pairwiseForces.Remove(force);
+        }
+
+        private void ApplyPairwiseForces()
+        {
+            if (_pairwiseForces.Count == 0)
+                return;
+
+            for (int i = 0; i < _bodies.Count; i++)
+            {
+                for (int j = i + 1; j < _bodies.Count; j++)
+                {
+                    PhysicalBody bodyA = _bodies[i];
+                    PhysicalBody bodyB = _bodies[j];
+
+                    foreach (IPairwiseForce interaction in _pairwiseForces)
+                    {
+                        Force force = interaction.Calculate(bodyA, bodyB);
+
+                        bodyA.ApplyForce(force);
+                        bodyB.ApplyForce(-force);
+                    }
                 }
             }
         }
