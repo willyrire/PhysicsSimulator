@@ -44,12 +44,15 @@ namespace PhysicsSimulator.Simulation
 
             RenderScene scene = new();
 
+            double renderScale = configuration.Simulation.RenderScale;
+
             SimulationController controller = new(
                 world,
                 scene,
                 Time.FromSeconds(
                     configuration.Simulation.TimeStep
-                )
+                ),
+                renderScale
             );
 
             controller.TimeScale =
@@ -64,7 +67,8 @@ namespace PhysicsSimulator.Simulation
             {
                 SimulationObject obj = CreateObject(
                     body,
-                    meshLibrary
+                    meshLibrary,
+                    renderScale
                 );
 
                 controller.AddObject(obj);
@@ -74,6 +78,8 @@ namespace PhysicsSimulator.Simulation
             {
                 controller.Pause();
             }
+
+
 
             return controller;
         }
@@ -162,7 +168,8 @@ namespace PhysicsSimulator.Simulation
 
         private static SimulationObject CreateObject(
             BodyConfiguration configuration,
-            MeshLibrary meshLibrary
+            MeshLibrary meshLibrary,
+            double renderScale
         )
         {
             var (Mass, ElectricCharge, ParticleType) = ResolvePhysicalProperties(configuration);
@@ -212,7 +219,8 @@ namespace PhysicsSimulator.Simulation
 
             RenderObject renderObject = CreateRenderObject(
                 configuration,
-                meshLibrary
+                meshLibrary,
+                renderScale
             );
 
             return new SimulationObject(
@@ -266,7 +274,8 @@ namespace PhysicsSimulator.Simulation
 
         private static RenderObject CreateRenderObject(
             BodyConfiguration configuration,
-            MeshLibrary meshLibrary
+            MeshLibrary meshLibrary,
+            double renderScale
         )
         {
             GeometryConfiguration geometry =
@@ -288,7 +297,7 @@ namespace PhysicsSimulator.Simulation
                     );
 
                     scale = new Vector3(
-                        (float)geometry.Radius
+                        (float)(geometry.Radius * renderScale)
                     );
 
                     break;
@@ -303,7 +312,7 @@ namespace PhysicsSimulator.Simulation
                     );
 
                     scale = new Vector3(
-                        (float)geometry.Size
+                        (float)(geometry.Size * renderScale)
                     );
 
                     break;

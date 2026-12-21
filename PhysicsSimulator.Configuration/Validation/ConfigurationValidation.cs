@@ -40,6 +40,12 @@ namespace PhysicsSimulator.Configuration.Validation
             }
 
             ValidatePositive(
+                simulation.RenderScale,
+                "simulation.renderScale",
+                errors
+            );
+
+            ValidatePositive(
                 simulation.TimeStep,
                 "simulation.timeStep",
                 errors
