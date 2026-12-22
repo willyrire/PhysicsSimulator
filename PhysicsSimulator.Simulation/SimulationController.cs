@@ -123,10 +123,17 @@ namespace PhysicsSimulator.Simulation
             foreach (SimulationObject obj in _objects.Values)
             {
                 World.RemoveBody(obj.Body);
-                Scene.RemoveObject(obj.RenderObject.Id);
+            }
+
+            foreach (var obj in Scene.Objects.ToArray())
+            {
+                Scene.RemoveObject(obj.Id);
             }
 
             _objects.Clear();
+
+            _accumulator = 0;
+            _trailSampleCounter = 0;
         }
 
         public void Pause()

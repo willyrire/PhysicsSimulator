@@ -158,5 +158,22 @@ namespace PhysicsSimulator.Rendering.Shaders
 
             GL.Uniform1(location, value);
         }
+
+        public void SetInt(string name, int value)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
+            int location = GL.GetUniformLocation(Handle, name);
+
+            if (location == -1)
+            {
+                throw new ArgumentException(
+                    $"Uniform '{name}' was not found.",
+                    nameof(name)
+                );
+            }
+
+            GL.Uniform1(location, value);
+        }
     }
 }

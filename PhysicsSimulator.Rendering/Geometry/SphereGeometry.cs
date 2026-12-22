@@ -87,7 +87,7 @@ namespace PhysicsSimulator.Rendering.Geometry
             float phi
         )
         {
-            Vector3 normal = new Vector3(
+            Vector3 normal = new(
                 MathF.Sin(theta) * MathF.Cos(phi),
                 MathF.Cos(theta),
                 MathF.Sin(theta) * MathF.Sin(phi)
@@ -95,7 +95,16 @@ namespace PhysicsSimulator.Rendering.Geometry
 
             Vector3 position = normal * radius;
 
-            return new Vertex(position, normal);
+            Vector2 texCoord = new(
+                phi / (2f * MathF.PI),
+                1f - theta / MathF.PI
+            );
+
+            return new Vertex(
+                position,
+                normal,
+                texCoord
+            );
         }
     }
 }

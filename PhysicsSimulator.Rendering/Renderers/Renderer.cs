@@ -1,12 +1,13 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Graphics.OpenGL4;
 
-using PhysicsSimulator.Rendering.Cameras;
-using PhysicsSimulator.Rendering.Geometry;
-using PhysicsSimulator.Rendering.Lighting;
+using PhysicsSimulator.Rendering.Scene;
 using PhysicsSimulator.Rendering.Meshes;
 using PhysicsSimulator.Rendering.Shaders;
-using PhysicsSimulator.Rendering.Scene;
+using PhysicsSimulator.Rendering.Cameras;
+using PhysicsSimulator.Rendering.Textures;
+using PhysicsSimulator.Rendering.Geometry;
+using PhysicsSimulator.Rendering.Lighting;
 
 using RenderScene = PhysicsSimulator.Rendering.Scene.Scene;
 
@@ -14,6 +15,8 @@ namespace PhysicsSimulator.Rendering.Renderers
 {
     public sealed class Renderer : IDisposable
     {
+        private readonly TextureManager _textureManager;
+
         private readonly Shader _unlitShader;
         private readonly Shader _lightingShader;
 
@@ -31,6 +34,8 @@ namespace PhysicsSimulator.Rendering.Renderers
 
         public Renderer(RenderSettings? settings = null)
         {
+            _textureManager = new TextureManager();
+
             Settings = settings ?? new RenderSettings();
 
             Light = new DirectionalLight(
@@ -105,6 +110,8 @@ namespace PhysicsSimulator.Rendering.Renderers
 
             Matrix4 projection =
                 camera.GetProjectionMatrix(aspectRatio);
+
+            _textureManager.Update();
 
             RenderEnvironment(view, projection);
             RenderObjects(scene, view, projection);
@@ -207,11 +214,7 @@ namespace PhysicsSimulator.Rendering.Renderers
                     if (!obj.IsVisible)
                         continue;
 
-                    DrawLitMesh(
-                        obj.Mesh,
-                        obj.GetModelMatrix(),
-                        obj.Color
-                    );
+                    DrawLitMesh(obj);
                 }
             }
             finally
@@ -235,20 +238,48 @@ namespace PhysicsSimulator.Rendering.Renderers
             mesh.Draw();
         }
 
-        private void DrawLitMesh(
-            Mesh mesh,
-            Matrix4 model,
-            Vector3 color
-        )
+        private void DrawLitMesh(RenderObject obj)
         {
-            _lightingShader.SetMatrix4("model", model);
+            _lightingShader.SetMatrix4(
+                "model",
+                obj.GetModelMatrix()
+            );
 
             _lightingShader.SetVector3(
                 "objectColor",
-                color
+                obj.Color
             );
 
-            mesh.Draw();
+            Texture2D? texture =
+                _textureManager.GetOrRequest(
+                    obj.TextureUrl
+                );
+
+            _lightingShader.SetInt(
+                "hasTexture",
+                texture is not null ? 1 : 0
+            );
+
+            _lightingShader.SetInt(
+                "diffuseTexture",
+                0
+            );
+
+            if (texture is not null)
+            {
+                texture.Bind(TextureUnit.Texture0);
+            }
+            else
+            {
+                GL.ActiveTexture(TextureUnit.Texture0);
+
+                GL.BindTexture(
+                    TextureTarget.Texture2D,
+                    0
+                );
+            }
+
+            obj.Mesh.Draw();
         }
 
         public void Resize(int width, int height)
@@ -271,6 +302,7 @@ namespace PhysicsSimulator.Rendering.Renderers
             _axisY.Dispose();
             _axisZ.Dispose();
 
+            _textureManager.Dispose();
             _unlitShader.Dispose();
             _lightingShader.Dispose();
 

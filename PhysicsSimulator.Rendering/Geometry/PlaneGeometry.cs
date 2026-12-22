@@ -15,20 +15,34 @@ namespace PhysicsSimulator.Rendering.Geometry
 
             Vector3 normal = Vector3.UnitY;
 
-            Vector3 a = new(-h, 0, -h);
-            Vector3 b = new(-h, 0, h);
-            Vector3 c = new(h, 0, h);
-            Vector3 d = new(h, 0, -h);
+            Vertex a = new(
+                new Vector3(-h, 0, -h),
+                normal,
+                new Vector2(0, 0)
+            );
+
+            Vertex b = new(
+                new Vector3(-h, 0, h),
+                normal,
+                new Vector2(0, 1)
+            );
+
+            Vertex c = new(
+                new Vector3(h, 0, h),
+                normal,
+                new Vector2(1, 1)
+            );
+
+            Vertex d = new(
+                new Vector3(h, 0, -h),
+                normal,
+                new Vector2(1, 0)
+            );
 
             return
             [
-                new Vertex(a, normal),
-                new Vertex(b, normal),
-                new Vertex(c, normal),
-
-                new Vertex(a, normal),
-                new Vertex(c, normal),
-                new Vertex(d, normal)
+                a, b, c,
+                a, c, d
             ];
         }
     }

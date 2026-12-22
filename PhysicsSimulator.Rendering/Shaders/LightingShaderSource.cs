@@ -3,63 +3,86 @@
     public static class LightingShaderSource
     {
         public const string Vertex = """
-        #version 330 core
+            #version 330 core
 
-        layout (location = 0) in vec3 aPosition;
-        layout (location = 1) in vec3 aNormal;
+            layout(location = 0) in vec3 aPosition;
+            layout(location = 1) in vec3 aNormal;
+            layout(location = 2) in vec2 aTexCoord;
 
-        uniform mat4 model;
-        uniform mat4 view;
-        uniform mat4 projection;
+            uniform mat4 model;
+            uniform mat4 view;
+            uniform mat4 projection;
 
-        out vec3 Normal;
+            out vec3 Normal;
+            out vec2 TexCoord;
 
-        void main()
-        {
-            Normal = mat3(
-                transpose(inverse(model))
-            ) * aNormal;
+            void main()
+            {
+                gl_Position =
+                    projection *
+                    view *
+                    model *
+                    vec4(aPosition, 1.0);
 
-            gl_Position = projection * view * model
-                        * vec4(aPosition, 1.0);
-        }
-        """;
+                Normal =
+                    mat3(transpose(inverse(model))) *
+                    aNormal;
+
+                TexCoord = aTexCoord;
+            }
+            """;
 
         public const string Fragment = """
-        #version 330 core
+            #version 330 core
 
-        in vec3 Normal;
+            in vec3 Normal;
+            in vec2 TexCoord;
 
-        out vec4 FragColor;
+            uniform vec3 objectColor;
 
-        uniform vec3 objectColor;
+            uniform vec3 lightDirection;
+            uniform vec3 lightColor;
 
-        uniform vec3 lightDirection;
-        uniform vec3 lightColor;
+            uniform float ambientIntensity;
+            uniform float diffuseIntensity;
 
-        uniform float ambientIntensity;
-        uniform float diffuseIntensity;
+            uniform sampler2D diffuseTexture;
+            uniform int hasTexture;
 
-        void main()
-        {
-            vec3 normal = normalize(Normal);
+            out vec4 FragColor;
 
-            vec3 lightDir = normalize(-lightDirection);
+            void main()
+            {
+                vec3 normal = normalize(Normal);
 
-            // Ambient lighting
-            vec3 ambient = ambientIntensity * lightColor;
+                vec3 direction =
+                    normalize(-lightDirection);
 
-            // Diffuse lighting
-            float diff = max(dot(normal, lightDir), 0.0);
+                float diffuse = max(
+                    dot(normal, direction),
+                    0.0
+                );
 
-            vec3 diffuse =
-                diff * diffuseIntensity * lightColor;
+                vec3 lighting = lightColor * (
+                    ambientIntensity +
+                    diffuseIntensity * diffuse
+                );
 
-            vec3 result =
-                (ambient + diffuse) * objectColor;
+                vec3 baseColor = objectColor;
 
-            FragColor = vec4(result, 1.0);
-        }
-        """;
+                if (hasTexture == 1)
+                {
+                    baseColor *= texture(
+                        diffuseTexture,
+                        TexCoord
+                    ).rgb;
+                }
+
+                FragColor = vec4(
+                    baseColor * lighting,
+                    1.0
+                );
+            }
+            """;
     }
 }

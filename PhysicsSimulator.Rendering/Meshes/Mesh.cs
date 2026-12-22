@@ -112,6 +112,18 @@ namespace PhysicsSimulator.Rendering.Meshes
 
             GL.EnableVertexAttribArray(1);
 
+            // Texture coordinates
+            GL.VertexAttribPointer(
+                2,
+                2,
+                VertexAttribPointerType.Float,
+                false,
+                Vertex.SizeInBytes,
+                6 * sizeof(float)
+            );
+
+            GL.EnableVertexAttribArray(2);
+
             GL.BindVertexArray(0);
             GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
         }

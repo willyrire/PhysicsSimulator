@@ -5,6 +5,10 @@ namespace PhysicsSimulator.Rendering.Scene
 {
     public class RenderObject
     {
+        public Matrix4? Orientation { get; set; }
+
+        public string? TextureUrl { get; set; }
+
         public Guid Id { get; } = Guid.NewGuid();
 
         public string Name { get; set; }
@@ -33,11 +37,15 @@ namespace PhysicsSimulator.Rendering.Scene
 
         public Matrix4 GetModelMatrix()
         {
-            return
-                Matrix4.CreateScale(Scale) *
+            Matrix4 rotation = Orientation ?? (
                 Matrix4.CreateRotationX(Rotation.X) *
                 Matrix4.CreateRotationY(Rotation.Y) *
-                Matrix4.CreateRotationZ(Rotation.Z) *
+                Matrix4.CreateRotationZ(Rotation.Z)
+            );
+
+            return
+                Matrix4.CreateScale(Scale) *
+                rotation *
                 Matrix4.CreateTranslation(Position);
         }
     }

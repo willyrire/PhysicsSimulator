@@ -73,7 +73,10 @@ namespace PhysicsSimulator.Simulation
             ConfigureEnvironment(
                 world,
                 configuration.Environment,
-                magneticField
+                magneticField,
+                scene,
+                meshLibrary,
+                renderScale
             );
 
             foreach (BodyConfiguration body in configuration.Bodies)
@@ -113,7 +116,10 @@ namespace PhysicsSimulator.Simulation
         private static void ConfigureEnvironment(
             PhysicsWorld world,
             EnvironmentConfiguration configuration,
-            IMagneticField magneticField)
+            IMagneticField magneticField,
+            RenderScene scene,
+            MeshLibrary meshLibrary,
+            double renderScale)
         {
             /**
              * Si la gravité est activée
@@ -178,21 +184,42 @@ namespace PhysicsSimulator.Simulation
 
             foreach (PlaneConfiguration plane in configuration.Planes)
             {
-                world.AddStaticPlane(
-                    new PlaneCollider(
-                        new Vector3D(
-                            plane.Normal[0],
-                            plane.Normal[1],
-                            plane.Normal[2]
-                        ),
-                        plane.Offset
-                    ),
-                    new PhysicsMaterial(
-                        plane.Material.Restitution,
-                        plane.Material.Friction
-                    )
+                PlaneCollider collider = new(
+                    new Vector3D(plane.Normal[0], plane.Normal[1], plane.Normal[2]),
+                    plane.Offset
                 );
+
+                world.AddStaticPlane(collider, new PhysicsMaterial(
+                    plane.Material.Restitution, plane.Material.Friction));
+
+                if (plane.Appearance.IsVisible)
+                    scene.AddObject(CreatePlaneRenderObject(plane, collider, meshLibrary, renderScale));
             }
+        }
+
+        private static RenderObject CreatePlaneRenderObject(
+            PlaneConfiguration configuration,
+            PlaneCollider collider,
+            MeshLibrary meshLibrary,
+            double renderScale)
+        {
+            Mesh mesh = meshLibrary.GetOrCreate("plane",
+                () => new Mesh(PlaneGeometry.Generate(1f)));
+            Vector3D normal = collider.Normal;
+            Vector3D center = normal * collider.Offset;
+            double[] color = configuration.Appearance.Color;
+
+            return new RenderObject(configuration.Id, mesh)
+            {
+                Position = new Vector3((float)(center.X * renderScale),
+                    (float)(center.Y * renderScale), (float)(center.Z * renderScale)),
+                Orientation = PlaneOrientation.FromNormal(new Vector3(
+                    (float)normal.X, (float)normal.Y, (float)normal.Z)),
+                Scale = new Vector3((float)(configuration.Appearance.Size * renderScale)),
+                Color = new Vector3((float)color[0], (float)color[1], (float)color[2]),
+                TextureUrl = configuration.Appearance.TextureUrl,
+                IsVisible = configuration.Appearance.IsVisible
+            };
         }
 
         private static SimulationObject CreateObject(
@@ -218,8 +245,8 @@ namespace PhysicsSimulator.Simulation
                 )
             );
 
-            body.SetCharge( ElectricCharge );
-            body.SetParticleType( ParticleType );
+            body.SetCharge(ElectricCharge);
+            body.SetParticleType(ParticleType);
 
             if (configuration.Collider is not null)
             {
@@ -326,7 +353,11 @@ namespace PhysicsSimulator.Simulation
                     );
 
                     scale = new Vector3(
-                        (float)(geometry.Radius * renderScale)
+                        (float)(
+                            geometry.Radius *
+                            renderScale *
+                            configuration.Appearance.ScaleMultiplier
+                        )
                     );
 
                     break;
@@ -341,7 +372,11 @@ namespace PhysicsSimulator.Simulation
                     );
 
                     scale = new Vector3(
-                        (float)(geometry.Size * renderScale)
+                        (float)(
+                            geometry.Size *
+                            renderScale *
+                            configuration.Appearance.ScaleMultiplier
+                        )
                     );
 
                     break;
@@ -363,6 +398,7 @@ namespace PhysicsSimulator.Simulation
             )
             {
                 Scale = scale,
+                TextureUrl = configuration.Appearance.TextureUrl,
 
                 Color = new Vector3(
                     (float)color[0],

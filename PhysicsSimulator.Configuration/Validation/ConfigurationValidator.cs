@@ -117,6 +117,20 @@ namespace PhysicsSimulator.Configuration.Validation
                     errors
                 );
             }
+
+            if (environment.Electrostatics is null)
+            {
+                errors.Add(
+                    "environment.electrostatics: Cannot be null."
+                );
+            }
+
+            if (environment.NuclearForce is null)
+            {
+                errors.Add(
+                    "environment.nuclearForce: Cannot be null."
+                );
+            }
         }
 
         private static void ValidateBodies(
@@ -266,6 +280,18 @@ namespace PhysicsSimulator.Configuration.Validation
                 return;
             }
 
+            ValidatePositive(
+                appearance.ScaleMultiplier,
+                $"{path}.scaleMultiplier",
+                errors
+            );
+
+            ValidateTextureUrl(
+                appearance.TextureUrl,
+                $"{path}.textureUrl",
+                errors
+            );
+
             if (!ValidateVector(
                 appearance.Color,
                 $"{path}.color",
@@ -275,17 +301,11 @@ namespace PhysicsSimulator.Configuration.Validation
                 return;
             }
 
-            foreach (double component in appearance.Color)
+            if (appearance.Color.Any(x => x < 0 || x > 1))
             {
-                if (component < 0 || component > 1)
-                {
-                    errors.Add(
-                        $"{path}.color: Components must be " +
-                        "between 0 and 1."
-                    );
-
-                    break;
-                }
+                errors.Add(
+                    $"{path}.color: Components must be between 0 and 1."
+                );
             }
         }
 
@@ -486,12 +506,20 @@ namespace PhysicsSimulator.Configuration.Validation
                 errors
             );
 
+            ValidateTextureUrl(
+                appearance.TextureUrl,
+                $"{path}.textureUrl",
+                errors
+            );
+
             if (!ValidateVector(
                 appearance.Color,
                 $"{path}.color",
                 errors
             ))
+            {
                 return;
+            }
 
             if (appearance.Color.Any(x => x < 0 || x > 1))
             {
@@ -550,6 +578,25 @@ namespace PhysicsSimulator.Configuration.Validation
                 {
                     errors.Add($"{path}.charge cannot be defined for a predefined particle.");
                 }
+            }
+        }
+
+        private static void ValidateTextureUrl(
+            string? url,
+            string path,
+            List<string> errors
+        )
+        {
+            if (url is null)
+                return;
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ||
+                uri.Scheme != Uri.UriSchemeHttps ||
+                string.IsNullOrWhiteSpace(uri.Host))
+            {
+                errors.Add(
+                    $"{path}: Must be a valid HTTPS URL."
+                );
             }
         }
     }
