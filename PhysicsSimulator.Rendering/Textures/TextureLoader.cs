@@ -27,15 +27,12 @@ namespace PhysicsSimulator.Rendering.Textures
             CancellationToken cancellationToken = default
         )
         {
-            if (!Uri.TryCreate(
-                    url,
-                    UriKind.Absolute,
-                    out Uri? uri
-                ) ||
-                uri.Scheme != Uri.UriSchemeHttps)
+            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ||
+                (uri.Scheme != Uri.UriSchemeHttps &&
+                 uri.Scheme != Uri.UriSchemeHttp))
             {
                 throw new ArgumentException(
-                    "A valid HTTPS texture URL is required.",
+                    "Texture URL must use HTTP or HTTPS.",
                     nameof(url)
                 );
             }

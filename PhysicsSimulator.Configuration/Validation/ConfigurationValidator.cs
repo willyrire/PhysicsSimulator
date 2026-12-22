@@ -591,12 +591,11 @@ namespace PhysicsSimulator.Configuration.Validation
                 return;
 
             if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ||
-                uri.Scheme != Uri.UriSchemeHttps ||
+                (uri.Scheme != Uri.UriSchemeHttps &&
+                 uri.Scheme != Uri.UriSchemeHttp) ||
                 string.IsNullOrWhiteSpace(uri.Host))
             {
-                errors.Add(
-                    $"{path}: Must be a valid HTTPS URL."
-                );
+                errors.Add($"{path} must be a valid HTTP or HTTPS URL.");
             }
         }
     }
