@@ -321,5 +321,13 @@
         {
             return $"({X}, {Y}, {Z})";
         }
+
+        public double MaxAbsComponent()
+        {
+            return Math.Max(
+                Math.Abs(X),
+                Math.Max(Math.Abs(Y), Math.Abs(Z))
+            );
+        }
     }
 }

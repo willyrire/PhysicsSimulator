@@ -4,6 +4,7 @@ using PhysicsSimulator.Mathematics;
 using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Units.Vectors.Electrics;
+using PhysicsSimulator.Units.Vectors.Rotations;
 
 namespace PhysicsSimulator.Engine.Integration;
 

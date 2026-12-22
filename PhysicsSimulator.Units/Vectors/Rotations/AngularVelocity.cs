@@ -3,7 +3,7 @@ using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Units.Scalars.Electrics;
 using PhysicsSimulator.Units.Vectors.Electrics;
 
-namespace PhysicsSimulator.Units.Vectors;
+namespace PhysicsSimulator.Units.Vectors.Rotations;
 
 public readonly struct AngularVelocity
 {
