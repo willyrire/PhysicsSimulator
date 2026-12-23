@@ -1,5 +1,13 @@
-﻿namespace PhysicsSimulator.Units.Vectors.Rotations;
+﻿using PhysicsSimulator.Mathematics;
 
-internal class AngularImpulse
+namespace PhysicsSimulator.Units.Vectors.Rotations;
+
+public readonly struct AngularImpulse
 {
+    public Vector3D NewtonMeterSeconds { get; }
+
+    public AngularImpulse(Vector3D newtonMeterSeconds)
+        => NewtonMeterSeconds = newtonMeterSeconds;
+
+    public static AngularImpulse Zero = new(Vector3D.Zero);
 }

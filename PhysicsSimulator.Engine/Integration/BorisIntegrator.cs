@@ -38,7 +38,7 @@ public sealed class BorisIntegrator : IMagneticIntegrator
 
         Velocity vMinus = body.Velocity + a * halfStep;
 
-        Vector3D t = omega * halfStep;
+        Vector3D t = (omega * halfStep).Radians;
 
         Vector3D s = (2.0 * t) / (1.0 + t.MagnitudeSquared());
 

@@ -147,6 +147,11 @@
                  + a.Z * b.Z;
         }
 
+        public static double operator *(Vector3D a, Vector3D b)
+        {
+            return Dot(a, b);
+        }
+
         /// <summary>
         /// Calcule le produit vectoriel de deux vecteurs.
         /// </summary>

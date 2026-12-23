@@ -14,11 +14,6 @@ public readonly struct AngularVelocity
         RadiansPerSecond = radiansPerSecond;
     }
 
-    public static Vector3D operator *(AngularVelocity angularVelocity, Time time)
-    {
-        return angularVelocity.RadiansPerSecond * time.Seconds;
-    }
-
     /// <summary>
     /// Permet de déterminer la vélocité angulaire.
     /// </summary>
@@ -36,4 +31,16 @@ public readonly struct AngularVelocity
             field.Teslas * (charge.Coulombs / mass.Kilograms)
         );
     }
+
+    public static AngularDisplacement operator *(AngularVelocity angularVelocity, Time time)
+        => new(angularVelocity.RadiansPerSecond * time.Seconds);
+
+    public static AngularVelocity operator +(AngularVelocity a, AngularVelocity b)
+        => new(a.RadiansPerSecond + b.RadiansPerSecond);
+
+    public static Torque Cross(AngularVelocity aV, AngularMomentum aM)
+        => new(Vector3D.Cross(aV.RadiansPerSecond, aM.KilogramMetersSquaredPerSecond));
+
+    public static Velocity Cross(AngularVelocity aV, Displacement d)
+        => new(Vector3D.Cross(aV.RadiansPerSecond, d.Meters));
 }
