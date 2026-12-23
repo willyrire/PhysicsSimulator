@@ -5,6 +5,9 @@ using PhysicsSimulator.Units.Scalars.Electrics;
 using PhysicsSimulator.Engine.Exceptions;
 using PhysicsSimulator.Engine.Collisions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
+using PhysicsSimulator.Mathematics;
+using PhysicsSimulator.Units.Vectors.Rotations;
+using PhysicsSimulator.Units.Tensors;
 
 namespace PhysicsSimulator.Engine.Bodies
 {
@@ -40,6 +43,39 @@ namespace PhysicsSimulator.Engine.Bodies
 
         public Energy KineticEnergy => Velocity.GetKineticEnergy(Mass);
 
+        /*
+         * Propriétés physiques de rotation
+         */
+
+        public QuaternionD Orientation { get; private set; }
+            = QuaternionD.Identity;
+
+        public AngularVelocity AngularVelocity { get; private set; }
+            = AngularVelocity.Zero;
+
+        public Torque NetTorque { get; private set; }
+            = Torque.Zero;
+
+        public InertiaTensor LocalInertiaTensor { get; private set; }
+            = InertiaTensor.Zero;
+
+        public InverseInertiaTensor LocalInverseInertiaTensor { get; private set; }
+            = InverseInertiaTensor.Zero;
+
+        public InertiaTensor WorldInertiaTensor
+            => LocalInertiaTensor.Rotate(Orientation);
+
+        public InverseInertiaTensor WorldInverseInertiaTensor
+            => LocalInverseInertiaTensor.Rotate(Orientation);
+
+        public AngularMomentum AngularMomentum
+            => WorldInertiaTensor * AngularVelocity;
+
+        public bool CanRotate
+            => !LocalInverseInertiaTensor
+                .InverseKilogramMetersSquared
+                .Equals(Matrix3D.Zero);
+
         /// <summary>
         /// Crée un objet physique.
         /// </summary>
@@ -65,6 +101,14 @@ namespace PhysicsSimulator.Engine.Bodies
         public void ApplyForce(Force force)
         {
             NonMagneticForce += force;
+        }
+
+        public void ApplyForce(Force force, Position applicationPoint)
+        {
+            Displacement offset = applicationPoint - Position;
+
+            ApplyForce(force);
+            ApplyTorque(Displacement.Cross(offset, force));
         }
 
         public void ApplyMagneticForce(Force force)
@@ -138,6 +182,66 @@ namespace PhysicsSimulator.Engine.Bodies
         public void SetParticleType(ParticleType particleType)
         {
             ParticleType = particleType;
+        }
+
+        public void SetInertiaTensor(InertiaTensor tensor)
+        {
+            InverseInertiaTensor inverse = tensor.Inverse();
+
+            LocalInertiaTensor = tensor;
+            LocalInverseInertiaTensor = inverse;
+        }
+
+        public void SetOrientation(QuaternionD orientation)
+            => Orientation = orientation.Normalize();
+
+        public void SetAngularVelocity(AngularVelocity angularVelocity)
+        {
+            if (!CanRotate && !angularVelocity.Equals(AngularVelocity.Zero))
+                throw new InvalidOperationException(
+                    "Rotation is disabled for this body."
+                );
+
+            AngularVelocity = angularVelocity;
+        }
+
+        public void ApplyTorque(Torque torque)
+            => NetTorque += torque;
+
+        public void ClearTorque()
+            => NetTorque = Torque.Zero;
+
+        public void ApplyAngularImpulse(AngularImpulse impulse)
+        {
+            if (!CanRotate)
+                return;
+
+            AngularVelocity += WorldInverseInertiaTensor * impulse;
+        }
+
+        public void ApplyImpulse(Impulse impulse, Position applicationPoint)
+        {
+            Displacement offset = applicationPoint - Position;
+
+            ApplyImpulse(impulse);
+            ApplyAngularImpulse(Displacement.Cross(offset, impulse));
+        }
+
+        public AngularAcceleration AngularAcceleration
+        {
+            get
+            {
+                if (!CanRotate)
+                    return AngularAcceleration.Zero;
+
+                Torque gyroscopicTorque = AngularVelocity.Cross(
+                    AngularVelocity,
+                    AngularMomentum
+                );
+
+                return WorldInverseInertiaTensor *
+                    (NetTorque - gyroscopicTorque);
+            }
         }
     }
 }

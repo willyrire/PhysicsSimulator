@@ -1,4 +1,5 @@
 ﻿using PhysicsSimulator.Mathematics;
+using PhysicsSimulator.Units.Vectors.Rotations;
 
 namespace PhysicsSimulator.Units.Vectors
 {
@@ -17,5 +18,23 @@ namespace PhysicsSimulator.Units.Vectors
         }
 
         public static Displacement Zero => new Displacement(0, 0, 0);
+
+        public static Torque Cross(
+            Displacement displacement,
+            Force force
+        )
+            => new(Vector3D.Cross(
+                displacement.Meters,
+                force.Newtons
+            ));
+
+        public static AngularImpulse Cross(
+            Displacement displacement,
+            Impulse impulse
+        )
+            => new(Vector3D.Cross(
+                displacement.Meters,
+                impulse.NewtonSeconds
+            ));
     }
 }

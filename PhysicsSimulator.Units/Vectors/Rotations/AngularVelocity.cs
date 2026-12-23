@@ -14,6 +14,8 @@ public readonly struct AngularVelocity
         RadiansPerSecond = radiansPerSecond;
     }
 
+    public static AngularVelocity Zero => new(Vector3D.Zero);
+
     /// <summary>
     /// Permet de déterminer la vélocité angulaire.
     /// </summary>
