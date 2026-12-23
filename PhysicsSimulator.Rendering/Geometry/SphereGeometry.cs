@@ -97,7 +97,7 @@ namespace PhysicsSimulator.Rendering.Geometry
 
             Vector2 texCoord = new(
                 phi / (2f * MathF.PI),
-                1f - theta / MathF.PI
+                theta / MathF.PI
             );
 
             return new Vertex(
