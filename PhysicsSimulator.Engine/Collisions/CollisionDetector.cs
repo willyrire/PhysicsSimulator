@@ -1,102 +1,114 @@
 ﻿using PhysicsSimulator.Mathematics;
+
+using PhysicsSimulator.Units.Scalars;
+using PhysicsSimulator.Units.Vectors;
+
 using PhysicsSimulator.Engine.Bodies;
 using PhysicsSimulator.Engine.Collisions.Colliders;
 
-namespace PhysicsSimulator.Engine.Collisions
+namespace PhysicsSimulator.Engine.Collisions;
+
+public static class CollisionDetector
 {
-    public static class CollisionDetector
+    public static CollisionContact? DetectSpherePlane(
+        PhysicalBody body,
+        PlaneCollider plane,
+        PhysicsMaterial planeMaterial
+    )
     {
-        public static CollisionContact? DetectSpherePlane(
-            PhysicalBody body,
-            PlaneCollider plane,
-            PhysicsMaterial planeMaterial
-        )
+        if (body.Collider is not SphereCollider sphere)
+            return null;
+
+        Vector3D center = body.Position.Meters;
+
+        double distance = plane.SignedDistanceTo(center);
+        double radius = sphere.Radius.Meters;
+
+        if (distance > radius)
+            return null;
+
+        double penetration = radius - distance;
+
+        Vector3D contactPoint =
+            center - plane.Normal * radius;
+
+        double restitution = Math.Min(
+            body.Material.Restitution,
+            planeMaterial.Restitution
+        );
+
+        double friction =
+            Math.Sqrt(body.Material.Friction) *
+            Math.Sqrt(planeMaterial.Friction);
+
+        return new CollisionContact(
+            body,
+            null,
+            new Position(contactPoint),
+            plane.Normal,
+            Distance.FromMeters(penetration),
+            restitution,
+            friction
+        );
+    }
+
+    public static CollisionContact? DetectSphereSphere(
+        PhysicalBody bodyA,
+        PhysicalBody bodyB
+    )
+    {
+        if (ReferenceEquals(bodyA, bodyB))
+            return null;
+
+        if (bodyA.Collider is not SphereCollider sphereA ||
+            bodyB.Collider is not SphereCollider sphereB)
         {
-            if (body.Collider is not SphereCollider sphere)
-                return null;
-
-            Vector3D center = body.Position.Meters;
-
-            double distance = plane.SignedDistanceTo(center);
-
-            double radius = sphere.Radius.Meters;
-
-            if (distance > radius)
-                return null;
-
-            double penetration = radius - distance;
-
-            Vector3D contactPoint =
-                center - plane.Normal * distance;
-
-            double restitution = Math.Min(
-                body.Material.Restitution,
-                planeMaterial.Restitution
-            );
-
-            return new CollisionContact(
-                body,
-                null,
-                contactPoint,
-                plane.Normal,
-                penetration,
-                restitution
-            );
+            return null;
         }
 
-        public static CollisionContact? DetectSphereSphere(
-            PhysicalBody bodyA,
-            PhysicalBody bodyB
-        )
-        {
-            if (ReferenceEquals(bodyA, bodyB))
-                return null;
+        Vector3D positionA = bodyA.Position.Meters;
+        Vector3D positionB = bodyB.Position.Meters;
 
-            if (bodyA.Collider is not SphereCollider sphereA ||
-                bodyB.Collider is not SphereCollider sphereB)
-            {
-                return null;
-            }
+        Vector3D difference = positionA - positionB;
 
-            Vector3D positionA = bodyA.Position.Meters;
-            Vector3D positionB = bodyB.Position.Meters;
+        double distance = difference.Magnitude();
 
-            Vector3D difference = positionA - positionB;
+        double radiusA = sphereA.Radius.Meters;
+        double radiusB = sphereB.Radius.Meters;
 
-            double distance = difference.Magnitude();
+        double combinedRadius = radiusA + radiusB;
 
-            double radiusA = sphereA.Radius.Meters;
-            double radiusB = sphereB.Radius.Meters;
+        if (distance > combinedRadius)
+            return null;
 
-            double combinedRadius = radiusA + radiusB;
+        Vector3D normal = distance > 0
+            ? difference / distance
+            : Vector3D.UnitX;
 
-            if (distance > combinedRadius)
-                return null;
+        double penetration = combinedRadius - distance;
 
-            Vector3D normal = distance > 0
-                ? difference / distance
-                : Vector3D.UnitX;
+        Vector3D pointA = positionA - normal * radiusA;
+        Vector3D pointB = positionB + normal * radiusB;
 
-            double penetration = combinedRadius - distance;
+        Vector3D contactPoint = (pointA + pointB) / 2.0;
 
-            Vector3D pointA = positionA - normal * radiusA;
-            Vector3D pointB = positionB + normal * radiusB;
+        double restitution = Math.Min(
+            bodyA.Material.Restitution,
+            bodyB.Material.Restitution
+        );
 
-            Vector3D contactPoint = (pointA + pointB) / 2;
+        double friction =
+            Math.Sqrt(bodyA.Material.Friction) *
+            Math.Sqrt(bodyB.Material.Friction);
 
-            double restitution = Math.Min(
-                bodyA.Material.Restitution,
-                bodyB.Material.Restitution
-            );
-
-            return new CollisionContact(
-                bodyA,
-                bodyB,
-                contactPoint,
-                normal,
-                penetration,
-                restitution
-            );
-        }
+        return new CollisionContact(
+            bodyA,
+            bodyB,
+            new Position(contactPoint),
+            normal,
+            Distance.FromMeters(penetration),
+            restitution,
+            friction
+        );
     }
 }

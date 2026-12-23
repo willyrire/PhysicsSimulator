@@ -1,117 +1,189 @@
-﻿using PhysicsSimulator.Engine.Bodies;
-using PhysicsSimulator.Mathematics;
-using PhysicsSimulator.Units;
+﻿using PhysicsSimulator.Mathematics;
+
+using PhysicsSimulator.Engine.Bodies;
+
 using PhysicsSimulator.Units.Vectors;
+using PhysicsSimulator.Units.Scalars.Physics;
 
-namespace PhysicsSimulator.Engine.Collisions
+namespace PhysicsSimulator.Engine.Collisions;
+
+public static class CollisionResolver
 {
-    public static class CollisionResolver
+    private const double RestitutionThreshold = 0.1;
+
+    public static void Resolve(CollisionContact contact)
     {
-        public static void Resolve(CollisionContact contact)
-        {
-            if (contact.BodyB is not null)
-            {
-                ResolveDynamicCollision(contact);
-                return;
-            }
+        ArgumentNullException.ThrowIfNull(contact);
 
-            var body = contact.BodyA;
+        ResolveImpulses(contact);
+        CorrectPenetration(contact);
+    }
 
-            // Correct penetration
-            if (contact.Penetration > 0)
-            {
-                Vector3D correction =
-                    contact.Normal * contact.Penetration;
+    private static void ResolveImpulses(
+        CollisionContact contact
+    )
+    {
+        Velocity relativeVelocity =
+            GetRelativeVelocity(contact);
 
-                body.SetPosition(
-                    body.Position + new Displacement(correction)
-                );
-            }
+        double normalSpeed =
+            relativeVelocity.Dot(contact.Normal);
 
-            // Calculate normal velocity
-            double normalVelocity = Vector3D.Dot(
-                body.Velocity.MetersPerSecond,
+        // Bodies are separating.
+        if (normalSpeed >= 0.0)
+            return;
+
+        double restitution =
+            Math.Abs(normalSpeed) < RestitutionThreshold
+                ? 0.0
+                : contact.Restitution;
+
+        InverseMass effectiveInverseMass =
+            GetEffectiveInverseMass(
+                contact,
                 contact.Normal
             );
 
-            // Do not apply an impulse if moving away
-            if (normalVelocity >= 0)
-                return;
+        Velocity normalVelocity =
+            relativeVelocity.ProjectOnto(contact.Normal);
 
-            // Prevent small perpetual bounces
-            double restitution =
-                Math.Abs(normalVelocity) < 0.1
-                    ? 0
-                    : contact.Restitution;
+        Impulse normalImpulse =
+            (normalVelocity * -(1.0 + restitution)) /
+            effectiveInverseMass;
 
-            double magnitude =
-                -(1 + restitution)
-                * normalVelocity
-                * body.Mass.Kilograms;
+        ApplyContactImpulse(contact, normalImpulse);
 
-            Vector3D impulse =
-                contact.Normal * magnitude;
+        ResolveFriction(contact, normalImpulse);
+    }
 
-            body.ApplyImpulse(new Impulse(impulse));
-        }
+    private static void ResolveFriction(
+        CollisionContact contact,
+        Impulse normalImpulse
+    )
+    {
+        if (contact.Friction <= 0.0)
+            return;
 
-        private static void ResolveDynamicCollision(
-            CollisionContact contact
-        )
-        {
-            PhysicalBody bodyA = contact.BodyA;
-            PhysicalBody bodyB = contact.BodyB!;
+        // Recalculate after the normal impulse.
+        Velocity relativeVelocity =
+            GetRelativeVelocity(contact);
 
-            double inverseMassA = 1.0 / bodyA.Mass.Kilograms;
-            double inverseMassB = 1.0 / bodyB.Mass.Kilograms;
+        Velocity normalVelocity =
+            relativeVelocity.ProjectOnto(contact.Normal);
 
-            double inverseMassSum = inverseMassA + inverseMassB;
+        Velocity tangentVelocity =
+            relativeVelocity - normalVelocity;
 
-            // Correct penetration according to inverse masses
-            if (contact.Penetration > 0)
-            {
-                Vector3D correction =
-                    contact.Normal *
-                    (contact.Penetration / inverseMassSum);
+        if (tangentVelocity.IsZero)
+            return;
 
-                bodyA.SetPosition(
-                    bodyA.Position +
-                    new Displacement(correction * inverseMassA)
-                );
+        Vector3D tangentDirection =
+            tangentVelocity.GetDirection();
 
-                bodyB.SetPosition(
-                    bodyB.Position -
-                    new Displacement(correction * inverseMassB)
-                );
-            }
-
-            // Calculate relative velocity
-            Vector3D relativeVelocity =
-                bodyA.Velocity.MetersPerSecond -
-                bodyB.Velocity.MetersPerSecond;
-
-            double normalVelocity = Vector3D.Dot(
-                relativeVelocity,
-                contact.Normal
+        InverseMass effectiveInverseMass =
+            GetEffectiveInverseMass(
+                contact,
+                tangentDirection
             );
 
-            if (normalVelocity >= 0)
-                return;
+        Impulse tangentImpulse =
+            -tangentVelocity / effectiveInverseMass;
 
-            double restitution =
-                Math.Abs(normalVelocity) < 0.1
-                    ? 0
-                    : contact.Restitution;
+        // Coulomb friction limit.
+        tangentImpulse = tangentImpulse.ClampMagnitude(
+            normalImpulse,
+            contact.Friction
+        );
 
-            double magnitude =
-                -(1 + restitution) *
-                normalVelocity /
-                inverseMassSum;
+        ApplyContactImpulse(contact, tangentImpulse);
+    }
 
-            Vector3D impulse = contact.Normal * magnitude;
+    private static Velocity GetRelativeVelocity(
+        CollisionContact contact
+    )
+    {
+        Velocity velocityA =
+            contact.BodyA.GetVelocityAtPoint(contact.Point);
 
-            bodyA.ApplyImpulse(new Impulse(impulse));
-            bodyB.ApplyImpulse(new Impulse(-impulse));
+        Velocity velocityB =
+            contact.BodyB?.GetVelocityAtPoint(contact.Point)
+            ?? Velocity.Zero;
+
+        return velocityA - velocityB;
+    }
+
+    private static InverseMass GetEffectiveInverseMass(
+        CollisionContact contact,
+        Vector3D direction
+    )
+    {
+        InverseMass inverseMassA =
+            contact.BodyA.GetEffectiveInverseMass(
+                contact.Point,
+                direction
+            );
+
+        InverseMass inverseMassB =
+            contact.BodyB?.GetEffectiveInverseMass(
+                contact.Point,
+                direction
+            ) ?? InverseMass.Zero;
+
+        return inverseMassA + inverseMassB;
+    }
+
+    private static void ApplyContactImpulse(
+        CollisionContact contact,
+        Impulse impulse
+    )
+    {
+        contact.BodyA.ApplyImpulse(
+            impulse,
+            contact.Point
+        );
+
+        contact.BodyB?.ApplyImpulse(
+            -impulse,
+            contact.Point
+        );
+    }
+
+    private static void CorrectPenetration(
+        CollisionContact contact
+    )
+    {
+        PhysicalBody bodyA = contact.BodyA;
+        PhysicalBody? bodyB = contact.BodyB;
+
+        InverseMass inverseMassA = bodyA.InverseMass;
+
+        InverseMass inverseMassB =
+            bodyB?.InverseMass ?? InverseMass.Zero;
+
+        InverseMass inverseMassSum =
+            inverseMassA + inverseMassB;
+
+        Displacement correction =
+            Displacement.FromDirection(
+                contact.Normal,
+                contact.Penetration
+            );
+
+        double ratioA =
+            inverseMassA.GetRatio(inverseMassSum);
+
+        bodyA.SetPosition(
+            bodyA.Position + correction * ratioA
+        );
+
+        if (bodyB is not null)
+        {
+            double ratioB =
+                inverseMassB.GetRatio(inverseMassSum);
+
+            bodyB.SetPosition(
+                bodyB.Position - correction * ratioB
+            );
         }
     }
 }

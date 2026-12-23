@@ -1,4 +1,8 @@
 ﻿using PhysicsSimulator.Mathematics;
+
+using PhysicsSimulator.Units.Scalars;
+using PhysicsSimulator.Units.Scalars.Physics;
+using PhysicsSimulator.Units.Vectors;
 using PhysicsSimulator.Units.Vectors.Rotations;
 
 namespace PhysicsSimulator.Units.Tensors;
@@ -47,5 +51,26 @@ public readonly struct InverseInertiaTensor
             InverseKilogramMetersSquared *
             rotation.Transpose()
         );
+    }
+
+    public InverseMass GetEffectiveInverseMass(
+        Displacement offset,
+        Vector3D direction
+    )
+    {
+        Vector3D cross = Vector3D.Cross(
+            offset.Meters,
+            direction
+        );
+
+        Vector3D transformed =
+            InverseKilogramMetersSquared * cross;
+
+        double contribution = Vector3D.Dot(
+            cross,
+            transformed
+        );
+
+        return new InverseMass(contribution);
     }
 }

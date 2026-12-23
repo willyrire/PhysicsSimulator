@@ -1,249 +1,285 @@
-﻿using PhysicsSimulator.Units.Scalars;
-using PhysicsSimulator.Units.Vectors;
-using PhysicsSimulator.Units.Scalars.Electrics;
+﻿using PhysicsSimulator.Mathematics;
 
-using PhysicsSimulator.Engine.Exceptions;
 using PhysicsSimulator.Engine.Collisions;
+using PhysicsSimulator.Engine.Exceptions;
 using PhysicsSimulator.Engine.Collisions.Colliders;
-using PhysicsSimulator.Mathematics;
-using PhysicsSimulator.Units.Vectors.Rotations;
+
+using PhysicsSimulator.Units.Scalars;
 using PhysicsSimulator.Units.Tensors;
+using PhysicsSimulator.Units.Vectors;
+using PhysicsSimulator.Units.Scalars.Physics;
+using PhysicsSimulator.Units.Scalars.Electrics;
+using PhysicsSimulator.Units.Vectors.Rotations;
 
-namespace PhysicsSimulator.Engine.Bodies
+namespace PhysicsSimulator.Engine.Bodies;
+
+public class PhysicalBody
 {
-    public class PhysicalBody
+    public ParticleType ParticleType { get; private set; } = ParticleType.Custom;
+    public bool IsNucleon =>
+        ParticleType is ParticleType.Proton or ParticleType.Neutron;
+    public ICollider? Collider { get; private set; }
+
+    public ElectricCharge Charge { get; private set; }
+
+    public PhysicsMaterial Material { get; private set; } = new PhysicsMaterial();
+
+    public Mass Mass { get; }
+
+    public Position Position { get; private set; }
+
+    public Velocity Velocity { get; private set; }
+
+    public Force NonMagneticForce { get; private set; } = Force.Zero;
+
+    public Force MagneticForce { get; private set; } = Force.Zero;
+
+    public Force NetForce => NonMagneticForce + MagneticForce;
+
+    public Acceleration Acceleration => NetForce / Mass;
+
+    public Acceleration NonMagneticAcceleration =>
+        NonMagneticForce / Mass;
+
+    public Momentum Momentum => Mass * Velocity;
+
+    public Energy KineticEnergy => Velocity.GetKineticEnergy(Mass);
+
+    /*
+     * Propriétés physiques de rotation
+     */
+
+    public QuaternionD Orientation { get; private set; }
+        = QuaternionD.Identity;
+
+    public AngularVelocity AngularVelocity { get; private set; }
+        = AngularVelocity.Zero;
+
+    public Torque NetTorque { get; private set; }
+        = Torque.Zero;
+
+    public InertiaTensor LocalInertiaTensor { get; private set; }
+        = InertiaTensor.Zero;
+
+    public InverseInertiaTensor LocalInverseInertiaTensor { get; private set; }
+        = InverseInertiaTensor.Zero;
+
+    public InertiaTensor WorldInertiaTensor
+        => LocalInertiaTensor.Rotate(Orientation);
+
+    public InverseInertiaTensor WorldInverseInertiaTensor
+        => LocalInverseInertiaTensor.Rotate(Orientation);
+
+    public AngularMomentum AngularMomentum
+        => WorldInertiaTensor * AngularVelocity;
+
+    public bool CanRotate
+        => !LocalInverseInertiaTensor
+            .InverseKilogramMetersSquared
+            .Equals(Matrix3D.Zero);
+
+    public InverseMass InverseMass
+        => InverseMass.FromMass(Mass);
+
+    /// <summary>
+    /// Crée un objet physique.
+    /// </summary>
+    public PhysicalBody(
+        Mass mass,
+        Position position,
+        Velocity velocity
+    )
     {
-        public ParticleType ParticleType { get; private set; } = ParticleType.Custom;
-        public bool IsNucleon =>
-            ParticleType is ParticleType.Proton or ParticleType.Neutron;
-        public ICollider? Collider { get; private set; }
-
-        public ElectricCharge Charge { get; private set; }
-
-        public PhysicsMaterial Material { get; private set; } = new PhysicsMaterial();
-
-        public Mass Mass { get; }
-
-        public Position Position { get; private set; }
-
-        public Velocity Velocity { get; private set; }
-
-        public Force NonMagneticForce { get; private set; } = Force.Zero;
-
-        public Force MagneticForce { get; private set; } = Force.Zero;
-
-        public Force NetForce => NonMagneticForce + MagneticForce;
-
-        public Acceleration Acceleration => NetForce / Mass;
-
-        public Acceleration NonMagneticAcceleration =>
-            NonMagneticForce / Mass;
-
-        public Momentum Momentum => Mass * Velocity;
-
-        public Energy KineticEnergy => Velocity.GetKineticEnergy(Mass);
-
-        /*
-         * Propriétés physiques de rotation
-         */
-
-        public QuaternionD Orientation { get; private set; }
-            = QuaternionD.Identity;
-
-        public AngularVelocity AngularVelocity { get; private set; }
-            = AngularVelocity.Zero;
-
-        public Torque NetTorque { get; private set; }
-            = Torque.Zero;
-
-        public InertiaTensor LocalInertiaTensor { get; private set; }
-            = InertiaTensor.Zero;
-
-        public InverseInertiaTensor LocalInverseInertiaTensor { get; private set; }
-            = InverseInertiaTensor.Zero;
-
-        public InertiaTensor WorldInertiaTensor
-            => LocalInertiaTensor.Rotate(Orientation);
-
-        public InverseInertiaTensor WorldInverseInertiaTensor
-            => LocalInverseInertiaTensor.Rotate(Orientation);
-
-        public AngularMomentum AngularMomentum
-            => WorldInertiaTensor * AngularVelocity;
-
-        public bool CanRotate
-            => !LocalInverseInertiaTensor
-                .InverseKilogramMetersSquared
-                .Equals(Matrix3D.Zero);
-
-        /// <summary>
-        /// Crée un objet physique.
-        /// </summary>
-        public PhysicalBody(
-            Mass mass,
-            Position position,
-            Velocity velocity
-        )
+        if (mass.Kilograms <= 0 || !double.IsFinite(mass.Kilograms))
         {
-            if (mass.Kilograms <= 0 || !double.IsFinite(mass.Kilograms))
-            {
-                throw new InvalidMassException(mass.Kilograms);
-            }
-
-            Mass = mass;
-            Position = position;
-            Velocity = velocity;
+            throw new InvalidMassException(mass.Kilograms);
         }
 
-        /// <summary>
-        /// Applique une force sur l'objet.
-        /// </summary>
-        public void ApplyForce(Force force)
-        {
-            NonMagneticForce += force;
-        }
+        Mass = mass;
+        Position = position;
+        Velocity = velocity;
+    }
 
-        public void ApplyForce(Force force, Position applicationPoint)
-        {
-            Displacement offset = applicationPoint - Position;
+    /// <summary>
+    /// Applique une force sur l'objet.
+    /// </summary>
+    public void ApplyForce(Force force)
+    {
+        NonMagneticForce += force;
+    }
 
+    public void ApplyForce(Force force, Position applicationPoint)
+    {
+        Displacement offset = applicationPoint - Position;
+
+        ApplyForce(force);
+        ApplyTorque(Displacement.Cross(offset, force));
+    }
+
+    public void ApplyMagneticForce(Force force)
+    {
+        MagneticForce += force;
+    }
+
+    /// <summary>
+    /// Applique plusieurs forces sur l'objet.
+    /// </summary>
+    public void ApplyForces(IEnumerable<Force> forces)
+    {
+        ArgumentNullException.ThrowIfNull(forces);
+
+        foreach (Force force in forces)
+        {
             ApplyForce(force);
-            ApplyTorque(Displacement.Cross(offset, force));
         }
+    }
 
-        public void ApplyMagneticForce(Force force)
-        {
-            MagneticForce += force;
-        }
+    /// <summary>
+    /// Supprime toutes les forces accumulées sur l'objet.
+    /// </summary>
+    public void ClearForces()
+    {
+        NonMagneticForce = Force.Zero;
+        MagneticForce = Force.Zero;
 
-        /// <summary>
-        /// Applique plusieurs forces sur l'objet.
-        /// </summary>
-        public void ApplyForces(IEnumerable<Force> forces)
-        {
-            ArgumentNullException.ThrowIfNull(forces);
+        ClearTorque();
+    }
 
-            foreach (Force force in forces)
-            {
-                ApplyForce(force);
-            }
-        }
+    /// <summary>
+    /// Applique une impulsion à l'objet.
+    /// </summary>
+    public void ApplyImpulse(Impulse impulse)
+    {
+        Velocity += impulse / Mass;
+    }
 
-        /// <summary>
-        /// Supprime toutes les forces accumulées sur l'objet.
-        /// </summary>
-        public void ClearForces()
-        {
-            NonMagneticForce = Force.Zero;
-            MagneticForce = Force.Zero;
+    /// <summary>
+    /// Modifie la position de l'objet.
+    /// </summary>
+    public void SetPosition(Position position)
+    {
+        Position = position;
+    }
 
-            ClearTorque();
-        }
+    /// <summary>
+    /// Modifie la vitesse de l'objet.
+    /// </summary>
+    public void SetVelocity(Velocity velocity)
+    {
+        Velocity = velocity;
+    }
 
-        /// <summary>
-        /// Applique une impulsion à l'objet.
-        /// </summary>
-        public void ApplyImpulse(Impulse impulse)
-        {
-            Velocity += impulse / Mass;
-        }
+    public void SetCollider(ICollider? collider)
+    {
+        Collider = collider;
+    }
 
-        /// <summary>
-        /// Modifie la position de l'objet.
-        /// </summary>
-        public void SetPosition(Position position)
-        {
-            Position = position;
-        }
+    public void SetMaterial(PhysicsMaterial material)
+    {
+        ArgumentNullException.ThrowIfNull(material);
 
-        /// <summary>
-        /// Modifie la vitesse de l'objet.
-        /// </summary>
-        public void SetVelocity(Velocity velocity)
-        {
-            Velocity = velocity;
-        }
+        Material = material;
+    }
 
-        public void SetCollider(ICollider? collider)
-        {
-            Collider = collider;
-        }
+    public void SetCharge(ElectricCharge charge)
+    {
+        Charge = charge;
+    }
 
-        public void SetMaterial(PhysicsMaterial material)
-        {
-            ArgumentNullException.ThrowIfNull(material);
+    public void SetParticleType(ParticleType particleType)
+    {
+        ParticleType = particleType;
+    }
 
-            Material = material;
-        }
+    public void SetInertiaTensor(InertiaTensor tensor)
+    {
+        InverseInertiaTensor inverse = tensor.Inverse();
 
-        public void SetCharge(ElectricCharge charge)
-        {
-            Charge = charge;
-        }
+        LocalInertiaTensor = tensor;
+        LocalInverseInertiaTensor = inverse;
+    }
 
-        public void SetParticleType(ParticleType particleType)
-        {
-            ParticleType = particleType;
-        }
+    public void SetOrientation(QuaternionD orientation)
+        => Orientation = orientation.Normalize();
 
-        public void SetInertiaTensor(InertiaTensor tensor)
-        {
-            InverseInertiaTensor inverse = tensor.Inverse();
+    public void SetAngularVelocity(AngularVelocity angularVelocity)
+    {
+        if (!CanRotate && !angularVelocity.Equals(AngularVelocity.Zero))
+            throw new InvalidOperationException(
+                "Rotation is disabled for this body."
+            );
 
-            LocalInertiaTensor = tensor;
-            LocalInverseInertiaTensor = inverse;
-        }
+        AngularVelocity = angularVelocity;
+    }
 
-        public void SetOrientation(QuaternionD orientation)
-            => Orientation = orientation.Normalize();
+    public void ApplyTorque(Torque torque)
+        => NetTorque += torque;
 
-        public void SetAngularVelocity(AngularVelocity angularVelocity)
-        {
-            if (!CanRotate && !angularVelocity.Equals(AngularVelocity.Zero))
-                throw new InvalidOperationException(
-                    "Rotation is disabled for this body."
-                );
+    public void ClearTorque()
+        => NetTorque = Torque.Zero;
 
-            AngularVelocity = angularVelocity;
-        }
+    public void ApplyAngularImpulse(AngularImpulse impulse)
+    {
+        if (!CanRotate)
+            return;
 
-        public void ApplyTorque(Torque torque)
-            => NetTorque += torque;
+        AngularVelocity += WorldInverseInertiaTensor * impulse;
+    }
 
-        public void ClearTorque()
-            => NetTorque = Torque.Zero;
+    public void ApplyImpulse(Impulse impulse, Position applicationPoint)
+    {
+        Displacement offset = applicationPoint - Position;
 
-        public void ApplyAngularImpulse(AngularImpulse impulse)
+        ApplyImpulse(impulse);
+        ApplyAngularImpulse(Displacement.Cross(offset, impulse));
+    }
+
+    public AngularAcceleration AngularAcceleration
+    {
+        get
         {
             if (!CanRotate)
-                return;
+                return AngularAcceleration.Zero;
 
-            AngularVelocity += WorldInverseInertiaTensor * impulse;
+            Torque gyroscopicTorque = AngularVelocity.Cross(
+                AngularVelocity,
+                AngularMomentum
+            );
+
+            return WorldInverseInertiaTensor *
+                (NetTorque - gyroscopicTorque);
         }
+    }
 
-        public void ApplyImpulse(Impulse impulse, Position applicationPoint)
-        {
-            Displacement offset = applicationPoint - Position;
+    /// <summary>
+    /// Permet de simuler les collisions avec frictions à un point donné.
+    /// </summary>
+    /// <param name="point"></param>
+    /// <returns></returns>
+    public Velocity GetVelocityAtPoint(Position point)
+    {
+        Displacement offset = point - Position;
 
-            ApplyImpulse(impulse);
-            ApplyAngularImpulse(Displacement.Cross(offset, impulse));
-        }
+        return Velocity + AngularVelocity.Cross(
+            AngularVelocity,
+            offset
+        );
+    }
 
-        public AngularAcceleration AngularAcceleration
-        {
-            get
-            {
-                if (!CanRotate)
-                    return AngularAcceleration.Zero;
+    public InverseMass GetEffectiveInverseMass(
+        Position point,
+        Vector3D direction
+        )
+    {
+        if (!CanRotate)
+            return InverseMass;
 
-                Torque gyroscopicTorque = AngularVelocity.Cross(
-                    AngularVelocity,
-                    AngularMomentum
-                );
+        Displacement offset = point - Position;
 
-                return WorldInverseInertiaTensor *
-                    (NetTorque - gyroscopicTorque);
-            }
-        }
+        return InverseMass +
+            WorldInverseInertiaTensor.GetEffectiveInverseMass(
+                offset,
+                direction
+            );
     }
 }
