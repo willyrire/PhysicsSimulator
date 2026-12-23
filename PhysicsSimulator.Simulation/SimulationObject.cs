@@ -37,6 +37,9 @@ namespace PhysicsSimulator.Simulation
         {
             RenderObject.Position =
                 GetRenderPosition(renderScale);
+
+            RenderObject.Orientation =
+                GetRenderOrientation();
         }
 
         public void RecordTrail(double renderScale)
@@ -53,6 +56,20 @@ namespace PhysicsSimulator.Simulation
                 (float)(position.Y * renderScale),
                 (float)(position.Z * renderScale)
             );
+        }
+
+        private Matrix4 GetRenderOrientation()
+        {
+            QuaternionD orientation = Body.Orientation;
+
+            Quaternion rotation = new Quaternion(
+                (float)orientation.X,
+                (float)orientation.Y,
+                (float)orientation.Z,
+                (float)orientation.W
+            );
+
+            return Matrix4.CreateFromQuaternion(rotation);
         }
     }
 }

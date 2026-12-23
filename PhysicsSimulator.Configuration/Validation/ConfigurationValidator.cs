@@ -227,6 +227,12 @@ namespace PhysicsSimulator.Configuration.Validation
                 $"{path}.appearance",
                 errors
             );
+
+            ValidateRotation(
+                body.Rotation,
+                $"{path}.rotation",
+                errors
+            );
         }
 
         private static void ValidateGeometry(
@@ -596,6 +602,39 @@ namespace PhysicsSimulator.Configuration.Validation
                 string.IsNullOrWhiteSpace(uri.Host))
             {
                 errors.Add($"{path} must be a valid HTTP or HTTPS URL.");
+            }
+        }
+
+        private static void ValidateRotation(
+            RotationConfiguration? rotation,
+            string path,
+            List<string> errors
+        )
+        {
+            if (rotation is null)
+                return;
+
+            ValidateVector(
+                rotation.AngularVelocity,
+                $"{path}.angularVelocity",
+                errors
+            );
+
+            double[] orientation = rotation.Orientation;
+
+            if (orientation is null ||
+                orientation.Length != 4 ||
+                orientation.Any(value => !double.IsFinite(value)))
+            {
+                errors.Add(
+                    $"{path}.orientation must contain four finite values."
+                );
+            }
+            else if (orientation.All(value => value == 0.0))
+            {
+                errors.Add(
+                    $"{path}.orientation cannot be a zero quaternion."
+                );
             }
         }
     }

@@ -23,5 +23,7 @@
         public MaterialConfiguration Material { get; init; } = new();
 
         public AppearanceConfiguration Appearance { get; init; } = new();
+
+        public RotationConfiguration? Rotation { get; set; }
     }
 }

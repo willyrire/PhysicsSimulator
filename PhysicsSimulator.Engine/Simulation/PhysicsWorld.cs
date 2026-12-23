@@ -98,11 +98,19 @@ public class PhysicsWorld
 
         ApplyIndividualForces();
         ApplyPairwiseForces();
-        ForEachBody(body => _integrator.Integrate(body, deltaTime));
+
+        ForEachBody(body =>
+        {
+            _integrator.Integrate(body, deltaTime);
+            RotationIntegrator.Integrate(body, deltaTime);
+        });
+
         ResolveStaticCollisions();
         ResolveDynamicCollisions();
 
-        ElapsedTime = Time.FromSeconds(ElapsedTime.Seconds + deltaTime.Seconds);
+        ElapsedTime = Time.FromSeconds(
+            ElapsedTime.Seconds + deltaTime.Seconds
+        );
     }
 
     private void ForEachBody(Action<PhysicalBody> action)

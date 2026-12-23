@@ -136,6 +136,8 @@ namespace PhysicsSimulator.Engine.Bodies
         {
             NonMagneticForce = Force.Zero;
             MagneticForce = Force.Zero;
+
+            ClearTorque();
         }
 
         /// <summary>
